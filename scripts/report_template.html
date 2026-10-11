@@ -289,6 +289,39 @@ footer b{color:var(--muted)}
 
 </section>
 
+<!-- ==================== 12 ==================== -->
+<section id="s12"><span class="sec-no">12 · 响应行为 · 以你为锚点</span><h2>你发出之后，TA 怎么接</h2>
+<p class="sub">本章一切以「你发出消息」为起点，统计 TA 对你的响应行为。口径：同一方相邻消息间隔 ≤10 分钟算一次连发，「回复延迟」= 你连发结束 → TA 下一条消息的间隔。<b>统计线索不等于事实：回复慢可能是忙、压力大，请只看持续趋势，不要拿单点当证据。</b></p>
+
+<div class="kpi-row">{{RSP_OVERALL}}</div>
+
+<div class="card"><h3>回复延迟 · 逐月变化</h3><div class="chart" id="c_rsp_delay"></div>
+<p class="note">中位延迟抗极端值，平均延迟截断 48 小时（防止断联期把均值打爆）；夜间线只统计你 20~23 点发出的消息。蓝色虚线为整体中位数参考。</p></div>
+
+<div class="card"><h3>对话发起方 · 逐月对比</h3><div class="chart" id="c_rsp_open"></div>
+<p class="note">每次「隔 6 小时以上的新开场」算一次发起。如果蓝色长期压着粉色，说明这段对话主要靠你在维持。</p></div>
+
+<div class="card"><h3>讲道理 vs 情绪表达 · 双方逐月对比</h3><div class="chart" id="c_rsp_re"></div>
+<p class="note">口径：命中「说教/讲理词典」（应该/必须/你总是/说白了…）或「情绪词典」（委屈/难受/想你/开心…）的消息占该方当月消息的百分比。两类词可能同时命中，两条线不可相加。</p></div>
+
+<div class="card"><h3>TA 的消息钟点热力 · 逐月分布</h3><div class="chart" id="c_rsp_hour"></div>
+<p class="note">横向看一个月里 TA 集中在几点找你；纵向对比几个月，能看出「以前晚上常聊、后期白天才冒泡」这类作息迁移。</p></div>
+
+<div class="grid2">
+<div class="card"><h3>晚间静默时段 · 你发出后多久没回音</h3><table>{{RSP_BUCKETS}}</table>
+<p class="note">样本 = 你在该时段结束的每一次连发；「&gt;2 小时无回复」即长静默。0 点桶包含跨午夜的消息。</p></div>
+<div class="card"><h3>周末 vs 工作日</h3><table>{{RSP_WD}}</table>
+<p class="note">重点看：休息日本该更有空，如果周末回复延迟反而更高、TA 主动开场更少，才更值得注意——单独一天不算数。</p></div>
+</div>
+
+<div class="card"><h3>简短回复 / 疑似话题跳转 / TA 撤回 · 逐月趋势</h3><div class="chart" id="c_rsp_len"></div>
+<p class="note">简短回复 = 你输出 ≥40 字长内容后，TA 整次回复不足 6 字（嗯/哦/表情类）；话题跳转为简易版（你长输出与 TA 回复的中文关键词零重合），存在误报，仅供参考；撤回线是 TA 每月撤回消息数——撤回只能看到「有一条」，看不到原文。</p></div>
+
+<div class="card"><h3>冲突场景里的双方 · 谁在讲理，谁在宣泄</h3>
+<div class="kpi-row">{{RSP_CONFLICT}}</div>
+<p class="note">口径：仅在检测出的冲突段（命中冲突词典 ≥2 次）内统计。「先低头」沿用第 05 章修复者判定。数字告诉你冲突里的角色分工，不评判对错。</p></div>
+</section>
+
 <footer>{{FOOTER}}</footer>
 </div>
 
@@ -340,6 +373,11 @@ mk('c_week',Object.assign({title:{text:'周一到周日 · 哪天话最多',left
 mk('c_year',Object.assign({tooltip:{trigger:'axis'}},legend(),grid(),{xAxis:Object.assign({type:'category',data:{{J_YEARS}}},AX),yAxis:[Object.assign({type:'value',name:'日均条数',nameTextStyle:{color:'#5f7285',fontSize:10}},AX),Object.assign({type:'value',name:'Gottman',nameTextStyle:{color:'#a78bfa',fontSize:10}},AX)],series:[{name:'你',type:'bar',data:{{J_YR_PER}},itemStyle:{color:ME_C},barMaxWidth:34},{name:'Gottman 比率',type:'line',yAxisIndex:1,data:{{J_YR_G}},smooth:true,lineStyle:{color:'#a78bfa',width:3},itemStyle:{color:'#a78bfa'},markLine:{silent:true,symbol:'none',data:[{yAxis:5,lineStyle:{color:'#07c160',type:'dashed'},label:{formatter:'健康线 5:1',color:'#07c160',fontSize:10}}]}}]}));
 mk('c_first',Object.assign({title:{text:'当天第一句 · 落在几点',left:'center',textStyle:{color:'#8fa1b4',fontSize:11,fontWeight:'normal'}},tooltip:{trigger:'axis'},legend:{textStyle:{color:'#8fa1b4',fontSize:11},bottom:0},grid:{left:40,right:16,top:34,bottom:40,containLabel:true}},{xAxis:Object.assign({type:'category',data:HOURS24,axisLabel:{color:'#8fa1b4',fontSize:10,interval:1}},AX),yAxis:Object.assign({type:'value',name:'天数',nameTextStyle:{color:'#5f7285',fontSize:10}},AX),series:[{name:'你',type:'line',data:{{J_FIRST_M}},smooth:true,symbolSize:3,lineStyle:{color:ME_C,width:2},itemStyle:{color:ME_C},areaStyle:{opacity:.10}},{name:'TA',type:'line',data:{{J_FIRST_H}},smooth:true,symbolSize:3,lineStyle:{color:HER_C,width:2},itemStyle:{color:HER_C}}]}));
 mk('c_last',Object.assign({title:{text:'当天最后一句 · 落在几点',left:'center',textStyle:{color:'#8fa1b4',fontSize:11,fontWeight:'normal'}},tooltip:{trigger:'axis'},legend:{textStyle:{color:'#8fa1b4',fontSize:11},bottom:0},grid:{left:40,right:16,top:34,bottom:40,containLabel:true}},{xAxis:Object.assign({type:'category',data:HOURS24,axisLabel:{color:'#8fa1b4',fontSize:10,interval:1}},AX),yAxis:Object.assign({type:'value',name:'天数',nameTextStyle:{color:'#5f7285',fontSize:10}},AX),series:[{name:'你',type:'line',data:{{J_LAST_M}},smooth:true,symbolSize:3,lineStyle:{color:ME_C,width:2},itemStyle:{color:ME_C},areaStyle:{opacity:.10}},{name:'TA',type:'line',data:{{J_LAST_H}},smooth:true,symbolSize:3,lineStyle:{color:HER_C,width:2},itemStyle:{color:HER_C}}]}));
+mk('c_rsp_delay',Object.assign({tooltip:{trigger:'axis'}},legend(),grid(),{xAxis:Object.assign({type:'category',data:C_MONTHS,axisLabel:{color:'#8fa1b4',fontSize:10,rotate:45}},AX),yAxis:Object.assign({type:'value',name:'分钟',nameTextStyle:{color:'#5f7285',fontSize:10}},AX),series:[{name:'TA回复·中位延迟',type:'line',data:{{J_RSP_MED}},smooth:true,symbolSize:4,lineStyle:{color:HER_C,width:2},itemStyle:{color:HER_C},markLine:{silent:true,symbol:'none',data:[{yAxis:{{RSP_MED}},lineStyle:{color:ME_C,type:'dashed'},label:{formatter:'整体中位 {{RSP_MED}}min',color:ME_C,fontSize:10,position:'insideEndTop'}}]}},{name:'TA回复·平均(截48h)',type:'line',data:{{J_RSP_AVG}},smooth:true,symbol:'none',lineStyle:{color:HER_C,type:'dashed',width:1},itemStyle:{color:HER_C}},{name:'夜间(20-23点)中位',type:'line',data:{{J_RSP_NIGHT}},smooth:true,connectNulls:false,symbolSize:3,lineStyle:{color:'#ffb648'},itemStyle:{color:'#ffb648'},markArea:{silent:true,itemStyle:{color:'rgba(255,92,92,.13)'},data:C_GAPS}}]}));
+mk('c_rsp_open',Object.assign({tooltip:{trigger:'axis'}},legend(),grid(),{xAxis:Object.assign({type:'category',data:C_MONTHS,axisLabel:{color:'#8fa1b4',fontSize:10,rotate:45}},AX),yAxis:Object.assign({type:'value',name:'次数',nameTextStyle:{color:'#5f7285',fontSize:10}},AX),series:[{name:'你主动开场',type:'bar',data:{{J_RSP_OPEN_M}},itemStyle:{color:ME_C},barMaxWidth:16,markArea:{silent:true,itemStyle:{color:'rgba(255,92,92,.13)'},data:C_GAPS}},{name:'TA主动开场',type:'bar',data:{{J_RSP_OPEN_H}},itemStyle:{color:HER_C},barMaxWidth:16}]}));
+mk('c_rsp_re',Object.assign({tooltip:{trigger:'axis'}},legend(),grid(),{xAxis:Object.assign({type:'category',data:C_MONTHS,axisLabel:{color:'#8fa1b4',fontSize:10,rotate:45}},AX),yAxis:Object.assign({type:'value',name:'占当月消息 %',nameTextStyle:{color:'#5f7285',fontSize:10}},AX),series:[{name:'你·讲道理',type:'line',data:{{J_RSP_REA_M}},smooth:true,symbolSize:3,lineStyle:{color:ME_C,width:2},itemStyle:{color:ME_C}},{name:'TA·讲道理',type:'line',data:{{J_RSP_REA_H}},smooth:true,symbolSize:3,lineStyle:{color:HER_C,width:2},itemStyle:{color:HER_C}},{name:'你·情绪表达',type:'line',data:{{J_RSP_EMO_M}},smooth:true,symbolSize:3,lineStyle:{color:'#ffb648',type:'dashed'},itemStyle:{color:'#ffb648'}},{name:'TA·情绪表达',type:'line',data:{{J_RSP_EMO_H}},smooth:true,symbolSize:3,lineStyle:{color:'#a78bfa',type:'dashed'},itemStyle:{color:'#a78bfa'},markArea:{silent:true,itemStyle:{color:'rgba(255,92,92,.13)'},data:C_GAPS}}]}));
+mk('c_rsp_hour',{tooltip:{position:'top',formatter:function(p){return C_MONTHS[p.data[0]]+' · '+p.data[1]+'点 → '+p.value+'条'}},grid:{left:56,right:24,top:12,bottom:64,containLabel:true},xAxis:Object.assign({type:'category',data:C_MONTHS,axisLabel:{color:'#8fa1b4',fontSize:10,rotate:45}},AX),yAxis:Object.assign({type:'category',data:HOURS24},AX),visualMap:{min:0,max:{{RSP_HOUR_MAX}},calculable:true,orient:'horizontal',left:'center',bottom:2,itemHeight:60,textStyle:{color:'#8fa1b4',fontSize:10},inRange:{color:['rgba(91,141,239,.06)','#5b8def','#f06292']}},series:[{type:'heatmap',data:{{J_RSP_HOURH}}}]});
+mk('c_rsp_len',Object.assign({tooltip:{trigger:'axis'}},legend(),grid(34,26),{xAxis:Object.assign({type:'category',data:C_MONTHS,axisLabel:{color:'#8fa1b4',fontSize:10,rotate:45}},AX),yAxis:[Object.assign({type:'value',name:'次数',nameTextStyle:{color:'#5f7285',fontSize:10}},AX),Object.assign({type:'value',name:'%',nameTextStyle:{color:'#ffb648',fontSize:10}},AX)],series:[{name:'你长输出后TA极简回复',type:'bar',data:{{J_RSP_SHORT}},itemStyle:{color:HER_C},barMaxWidth:14},{name:'疑似话题跳转',type:'line',yAxisIndex:1,data:{{J_RSP_TOPIC}},smooth:true,connectNulls:false,symbolSize:3,lineStyle:{color:'#ffb648'},itemStyle:{color:'#ffb648'}},{name:'TA撤回消息数',type:'line',yAxisIndex:1,data:{{J_RSP_RECALL_H}},smooth:true,connectNulls:false,symbolSize:3,lineStyle:{color:'#a78bfa',type:'dashed'},itemStyle:{color:'#a78bfa'}}]}));
 window.addEventListener('resize',function(){document.querySelectorAll('.chart,.chart-sm').forEach(function(el){if(window.echarts&&echarts.getInstanceByDom(el))echarts.getInstanceByDom(el).resize()})});
 </script>
 </body>

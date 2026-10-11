@@ -313,6 +313,12 @@ def parse(path, me_name=None, her_name=None):
     # 优先级：--me/--her 指定 > 文件标注（我/me/自己…）> 自动（取消息数最多的两人，
     # 多的记为「我」、少的记为 TA；条数相同按文件中首次出现顺序）。
     named = {}
+    # 文件里已是「我 / TA」标注（JSON 自动转换产物或人工标注）时优先按此识别，
+    # 否则 --me/--her 真名在这类文件里匹配不到，会把全部消息并进 TA
+    if '我' in who_cnt:
+        named['我'] = 'me'
+    if 'TA' in who_cnt:
+        named['TA'] = 'her'
     if me_name:
         named[me_name] = 'me'
     if her_name:
@@ -1039,7 +1045,222 @@ def compute(msgs, sessions):
         if a == b:
             b = month_add(b, 1)
         D['gapArea'] = [[{'xAxis': a}, {'xAxis': b}]]
+    compute_resp(msgs, D, sessions)
     return D
+
+
+# ---- 响应行为词典（第 12 章专用） ----
+# 讲道理：说教 / 讲理 / 归因类表达
+REASON_WORDS = ['应该', '不应该', '必须', '道理', '明白吗', '懂吗', '说白了', '问题在于',
+                '原因', '逻辑', '换位思考', '你想想', '我说过', '跟你说了', '你从来',
+                '你总是', '首先', '其次', '结果呢', '所以说', '就是说', '这意味着',
+                '按照', '正常来说', '换句话说', '重点是', '关键在于', '你为什么不能']
+# 情绪表达：情绪抒发（含正负情绪的直接流露）
+EMOTIVE_WORDS = ['气死', '烦死', '委屈', '难受', '伤心', '生气', '吵架', '想哭', '哭',
+                 '心累', '崩溃', '无语', '讨厌', '心疼', '难过', '失望', '想你', '爱你',
+                 '开心', '高兴', '兴奋', '激动', '期待', '害怕', '担心', '焦虑', '舍不得']
+
+# 响应行为口径常量
+RESP_BURST_GAP = 600        # 同一发送者相邻消息间隔 ≤10 分钟视为一次「连发」
+RESP_LONG_SILENCE = 120     # 我方发出后 >2 小时才得到回复 = 长静默（分钟）
+RESP_LAG_H = 360            # >6 小时 = 跨小时滞后
+RESP_LAG_D = 1440           # >24 小时 = 跨天滞后
+RESP_MEAN_CAP = 2880        # 平均延迟截断在 48h，防止断联期把均值打爆
+RESP_EVENING = (20, 21, 22, 23, 0)   # 晚间重点时段桶
+RESP_MY_LONG = 40           # 我方单次连发 ≥40 字算「长输出」
+RESP_SHIFT_MIN = 15         # TA 回复 <15 字且与我方内容零重合 = 疑似话题跳转
+
+
+def compute_resp(msgs, D, sessions):
+    """第 12 章：以「我方发出消息」为锚点的响应行为统计。
+
+    全部基于消息时间戳与文本词典，不引入任何外部语义模型；
+    话题跳转为关键词重合近似，报告里已标注「简易版，仅供参考」。
+    """
+    months = D['months']
+    monthIdx = {mk: i for i, mk in enumerate(months)}
+    nm = len(months)
+
+    # ---------- 连发（burst）划分 ----------
+    bursts = []
+    for m in msgs:
+        if (bursts and bursts[-1]['who'] == m['sender']
+                and (m['dt'] - bursts[-1]['end']).total_seconds() <= RESP_BURST_GAP):
+            b = bursts[-1]
+            b['end'] = m['dt']
+            b['n'] += 1
+            b['chars'] += len(m['content'])
+            b['text'] += m['content']
+        else:
+            bursts.append({'who': m['sender'], 'start': m['dt'], 'end': m['dt'],
+                           'n': 1, 'chars': len(m['content']), 'text': m['content']})
+
+    # ---------- 回复事件：我方连发结束 → TA 下一条回复 ----------
+    events = []   # {ym, hour, weekend, delay, streak, her_chars, her_n}
+    for i, b in enumerate(bursts):
+        if b['who'] != 'me' or i + 1 >= len(bursts):
+            continue
+        hb = bursts[i + 1]                      # burst 交替，下一个必是 TA
+        delay = (hb['start'] - b['end']).total_seconds() / 60.0
+        events.append({'ym': ym_of(b['end']), 'hour': b['end'].hour,
+                       'weekend': b['end'].weekday() >= 5, 'delay': delay,
+                       'streak': b['n'], 'her_chars': hb['chars'], 'her_n': hb['n'],
+                       'my_long': b['chars'] >= RESP_MY_LONG,
+                       'my_text': b['text'], 'her_text': hb['text']})
+
+    dcap = lambda e: min(e['delay'], RESP_MEAN_CAP)
+    D['rsp_n'] = len(events)
+    if events:
+        ds = [e['delay'] for e in events]
+        D['rsp_delay_med'] = round(median(ds), 1)
+        D['rsp_delay_avg'] = round(sum(dcap(e) for e in events) / len(events), 1)
+        D['rsp_delay_max'] = round(max(ds) / 60.0, 1)          # 小时
+        night = [e for e in events if e['hour'] in (20, 21, 22, 23)]
+        D['rsp_night_med'] = round(median([e['delay'] for e in night]), 1) if night else 0
+        D['rsp_night_n'] = len(night)
+    else:
+        D['rsp_delay_med'] = D['rsp_delay_avg'] = D['rsp_delay_max'] = 0
+        D['rsp_night_med'] = D['rsp_night_n'] = 0
+    D['rsp_lagH'] = sum(1 for e in events if e['delay'] > RESP_LAG_H)
+    D['rsp_lagD'] = sum(1 for e in events if e['delay'] > RESP_LAG_D)
+    D['rsp_skipped'] = sum(e['streak'] - 1 for e in events if e['delay'] > RESP_LAG_H)
+
+    # ---------- 逐月数组 ----------
+    z = lambda: [None] * nm
+    medM, avgM, lagM, lagDM, nightM = z(), z(), z(), z(), z()
+    openM, openH = z(), z()
+    hlenM, shortM = z(), z()
+    reaM, reaH, emoM, emoH = z(), z(), z(), z()
+    topicM, recallHM = z(), z()
+    silEvM, silTotM = z(), z()
+    idxCnt = lambda arr: {mk: [] for mk in months}
+    ev_by_month = idxCnt(None)
+
+    for e in events:
+        ev_by_month[e['ym']].append(e)
+    # 说理 / 情绪（全量消息逐月）
+    totM = {mk: [0, 0] for mk in months}      # [me, her] 消息数
+    cntRea = {mk: [0, 0] for mk in months}
+    cntEmo = {mk: [0, 0] for mk in months}
+    # TA 撤回逐月 + 是否发生在我发消息之后
+    recallCnt = {mk: 0 for mk in months}
+    recallAfterMe = 0
+    last_real = None
+    # TA 钟点 × 月份热力
+    heat = [[0] * 24 for _ in range(nm)]
+    for m in msgs:
+        mk = ym_of(m['dt'])
+        si = 0 if m['sender'] == 'me' else 1
+        totM[mk][si] += 1
+        if hit(m['content'], REASON_WORDS):
+            cntRea[mk][si] += 1
+        if hit(m['content'], EMOTIVE_WORDS):
+            cntEmo[mk][si] += 1
+        if '撤回了一条消息' in m['content'] and not re.search(r'你\s*撤回了一条消息', m['content']):
+            if mk in recallCnt:
+                recallCnt[mk] += 1
+            if last_real and last_real['sender'] == 'me':
+                recallAfterMe += 1
+        if '撤回了一条消息' not in m['content'] and '拍了拍' not in m['content']:
+            last_real = m
+        if m['sender'] == 'her' and mk in monthIdx:
+            heat[monthIdx[mk]][m['dt'].hour] += 1
+    D['rsp_recallH_total'] = sum(recallCnt.values())
+    D['rsp_recall_after_me'] = recallAfterMe
+
+    for k, mk in enumerate(months):
+        evs = ev_by_month[mk]
+        if evs:
+            dd = [e['delay'] for e in evs]
+            medM[k] = round(median(dd), 1)
+            avgM[k] = round(sum(dcap(e) for e in evs) / len(evs), 1)
+            lagM[k] = sum(1 for e in evs if e['delay'] > RESP_LAG_H)
+            lagDM[k] = sum(1 for e in evs if e['delay'] > RESP_LAG_D)
+            nt = [e for e in evs if e['hour'] in (20, 21, 22, 23)]
+            nightM[k] = round(median([e['delay'] for e in nt]), 1) if nt else None
+            hlenM[k] = round(sum(e['her_chars'] for e in evs) / len(evs), 1)
+            shortM[k] = sum(1 for e in evs
+                            if e['my_long'] and e['her_chars'] < 6)
+            eli = [e for e in evs if e['my_long']]
+            if eli:
+                sh = sum(1 for e in eli if _topic_shift(e['my_text'], e['her_text']))
+                topicM[k] = pct(sh, len(eli))
+        tm, th = totM[mk]
+        reaM[k] = pct(cntRea[mk][0], tm)
+        reaH[k] = pct(cntRea[mk][1], th)
+        emoM[k] = pct(cntEmo[mk][0], tm)
+        emoH[k] = pct(cntEmo[mk][1], th)
+        recallHM[k] = recallCnt[mk] or None
+        se = [e for e in evs if e['hour'] in RESP_EVENING]
+        silTotM[k] = len(se) or None
+        silEvM[k] = pct(sum(1 for e in se if e['delay'] > RESP_LONG_SILENCE), len(se))
+        op = [s for s in sessions if ym_of(s[0]['dt']) == mk]
+        openM[k] = sum(1 for s in op if s[0]['sender'] == 'me') or None
+        openH[k] = sum(1 for s in op if s[0]['sender'] == 'her') or None
+
+    D['rsp_medM'], D['rsp_avgM'], D['rsp_lagM'], D['rsp_lagDM'] = medM, avgM, lagM, lagDM
+    D['rsp_nightM'], D['rsp_openM'], D['rsp_openH'] = nightM, openM, openH
+    D['rsp_hlenM'], D['rsp_shortM'] = hlenM, shortM
+    D['rsp_reaM'], D['rsp_reaH'], D['rsp_emoM'], D['rsp_emoH'] = reaM, reaH, emoM, emoH
+    D['rsp_topicM'], D['rsp_recallHM'] = topicM, recallHM
+    D['rsp_silEvM'], D['rsp_silTotM'] = silEvM, silTotM
+    D['rsp_hourHeat'] = heat
+    D['rsp_hourHeatMax'] = max((max(row) for row in heat), default=1) or 1
+
+    # ---------- 晚间静默时段桶（整体） ----------
+    buckets = []
+    for h in RESP_EVENING:
+        evs = [e for e in events if e['hour'] == h]
+        long_n = sum(1 for e in evs if e['delay'] > RESP_LONG_SILENCE)
+        buckets.append({'hour': h, 'n': len(evs), 'long': long_n,
+                        'rate': pct(long_n, len(evs))})
+    D['rsp_buckets'] = buckets
+
+    # ---------- 周末 vs 工作日 ----------
+    we = [e for e in events if e['weekend']]
+    wd = [e for e in events if not e['weekend']]
+    med = lambda arr: round(median(arr), 1) if arr else 0
+    day0 = D['first'].replace(hour=0, minute=0, second=0, microsecond=0)
+    n_we = n_wd = 0
+    cur = day0
+    while cur <= D['last']:
+        if cur.weekday() >= 5:
+            n_we += 1
+        else:
+            n_wd += 1
+        cur += timedelta(days=1)
+    D['rsp_wd'] = {
+        'we_med': med([e['delay'] for e in we]), 'wd_med': med([e['delay'] for e in wd]),
+        'we_n': len(we), 'wd_n': len(wd),
+        'we_open': sum(1 for s in sessions if s[0]['sender'] == 'her' and s[0]['dt'].weekday() >= 5),
+        'wd_open': sum(1 for s in sessions if s[0]['sender'] == 'her' and s[0]['dt'].weekday() < 5),
+        'we_days': n_we, 'wd_days': n_wd,
+    }
+
+    # ---------- 冲突段内的说理 / 情绪 / 修复 ----------
+    cf = {'reaM': 0, 'reaH': 0, 'emoM': 0, 'emoH': 0, 'nMsg': 0}
+    for cs in D.get('conflictSessions', []):
+        for m in cs['msgs']:
+            cf['nMsg'] += 1
+            if m['sender'] == 'me':
+                if hit(m['content'], REASON_WORDS):
+                    cf['reaM'] += 1
+                if hit(m['content'], EMOTIVE_WORDS):
+                    cf['emoM'] += 1
+            else:
+                if hit(m['content'], REASON_WORDS):
+                    cf['reaH'] += 1
+                if hit(m['content'], EMOTIVE_WORDS):
+                    cf['emoH'] += 1
+    D['rsp_conflict'] = cf
+    return D
+
+
+def _topic_shift(my_text, her_text):
+    """简易话题跳转判定：双方中文词（2~4字）集合零重合。近似方法，仅供提示。"""
+    tok = lambda s: set(re.findall(r'[\u4e00-\u9fff]{2,4}', s))
+    a, b = tok(my_text), tok(her_text)
+    return bool(a) and not (a & b)
 
 
 def phase_slice(msgs, a, b):
@@ -1160,6 +1381,7 @@ TOC_ITEMS = [
     ('09', '谁更爱谁', '13 项投入度逐项对比'),
     ('10', '最终药方', '她改 / 你改 / 互相谅解 / 一起改'),
     ('11', '附录 · 全量数据', '断联清单 / 年度对比 / 作息节律 / 峰值日'),
+    ('12', '响应行为 · 以你为锚点', '静默时段 / 回复延迟 / 发起方 / 说理与情绪 / 简短回复 / 撤回'),
 ]
 
 
@@ -2192,6 +2414,45 @@ def render(D, meta):
            D['first'].strftime('%Y-%m-%d'), D['last'].strftime('%Y-%m-%d'), D['days'],
            D['sessions'], D['conflictN'], datetime.now().strftime('%Y-%m-%d %H:%M')))
 
+    # ---------- 第 12 章 · 响应行为 ----------
+    b = D['rsp_buckets']
+    T['RSP_OVERALL'] = (
+        '<div class="kpi"><b>%s 分钟</b><span>TA 回复你的中位延迟</span></div>'
+        '<div class="kpi"><b>%s 分钟</b><span>平均延迟（截断 48h）</span></div>'
+        '<div class="kpi"><b>%s 小时</b><span>最长一次等待</span></div>'
+        '<div class="kpi"><b>%d 次</b><span>跨小时滞后（&gt;6h），期间被晾着 %s 条</span></div>'
+        '<div class="kpi"><b>%d 次</b><span>跨天滞后（&gt;24h）</span></div>'
+        '<div class="kpi"><b>%d 次</b><span>TA 撤回消息，其中 %d 次发生在你发言后</span></div>'
+        % (D['rsp_delay_med'], D['rsp_delay_avg'], D['rsp_delay_max'],
+           D['rsp_lagH'], format(D['rsp_skipped'], ','), D['rsp_lagD'],
+           D['rsp_recallH_total'], D['rsp_recall_after_me']))
+    T['RSP_BUCKETS'] = (
+        '<tr><th>你发出的时段</th><th>样本数</th><th>&gt;2小时无回复</th><th>占比</th></tr>'
+        + ''.join('<tr><td>%02d:00 ~ %02d:59</td><td>%d</td><td>%d</td><td>%s%%</td></tr>'
+                  % (x['hour'], x['hour'], x['n'], x['long'], x['rate'])
+                  for x in b))
+    w = D['rsp_wd']
+    T['RSP_WD'] = (
+        '<tr><th>口径</th><th>周末</th><th>工作日</th></tr>'
+        '<tr><td>TA 回复你的中位延迟</td><td>%s 分钟</td><td>%s 分钟</td></tr>'
+        '<tr><td>回复事件数（每次连发算一次）</td><td>%d（%d 天，日均 %.1f）</td><td>%d（%d 天，日均 %.1f）</td></tr>'
+        '<tr><td>TA 主动开启对话</td><td>%d 次（日均 %.1f）</td><td>%d 次（日均 %.1f）</td></tr>'
+        % (w['we_med'], w['wd_med'],
+           w['we_n'], w['we_days'], w['we_n'] / max(1, w['we_days']),
+           w['wd_n'], w['wd_days'], w['wd_n'] / max(1, w['wd_days']),
+           w['we_open'], w['we_open'] / max(1, w['we_days']),
+           w['wd_open'], w['wd_open'] / max(1, w['wd_days'])))
+    cf = D['rsp_conflict']
+    T['RSP_CONFLICT'] = (
+        '<div class="kpi"><b>%s%%</b><span>冲突段里你的消息在讲道理</span></div>'
+        '<div class="kpi"><b>%s%%</b><span>冲突段里 TA 的消息在讲道理</span></div>'
+        '<div class="kpi"><b>%s%%</b><span>冲突段里你的消息在宣泄情绪</span></div>'
+        '<div class="kpi"><b>%s%%</b><span>冲突段里 TA 的消息在宣泄情绪</span></div>'
+        '<div class="kpi"><b>%d / %d</b><span>冲突后先低头的：你 / TA</span></div>'
+        % (pct(cf['reaM'], cf['nMsg']), pct(cf['reaH'], cf['nMsg']),
+           pct(cf['emoM'], cf['nMsg']), pct(cf['emoH'], cf['nMsg']),
+           D['repM'], D['repH']))
+
     # ---------- 图表数据 ----------
     J = {
         'J_MONTHS': D['months'], 'J_GAPS': D['gapArea'],
@@ -2230,6 +2491,20 @@ def render(D, meta):
         'J_YR_N': [y['n'] for y in D['years']],
         'J_YR_PER': [y['perDay'] for y in D['years']],
         'J_YR_G': [y['gottman'] for y in D['years']],
+        # ---- 第 12 章 · 响应行为 ----
+        'J_RSP_MED': D['rsp_medM'], 'J_RSP_AVG': D['rsp_avgM'],
+        'J_RSP_LAG': D['rsp_lagM'], 'J_RSP_LAGD': D['rsp_lagDM'],
+        'J_RSP_NIGHT': D['rsp_nightM'],
+        'J_RSP_OPEN_M': D['rsp_openM'], 'J_RSP_OPEN_H': D['rsp_openH'],
+        'J_RSP_HLEN': D['rsp_hlenM'], 'J_RSP_SHORT': D['rsp_shortM'],
+        'J_RSP_REA_M': D['rsp_reaM'], 'J_RSP_REA_H': D['rsp_reaH'],
+        'J_RSP_EMO_M': D['rsp_emoM'], 'J_RSP_EMO_H': D['rsp_emoH'],
+        'J_RSP_TOPIC': D['rsp_topicM'], 'J_RSP_RECALL_H': D['rsp_recallHM'],
+        'J_RSP_SIL': D['rsp_silEvM'],
+        'J_RSP_HOURH': [[i, h, v] for i, row in enumerate(D['rsp_hourHeat'])
+                        for h, v in enumerate(row)],
+        'RSP_HOUR_MAX': D['rsp_hourHeatMax'],
+        'RSP_MED': D['rsp_delay_med'],
     }
     for k, v in J.items():
         T[k] = json.dumps(v, ensure_ascii=False)
