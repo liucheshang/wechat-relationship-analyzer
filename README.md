@@ -4,7 +4,9 @@
 
 ## 是什么
 
-一份**对感情的全身体检报告**，也是一次**对这段感情的理性分析**：把 TA 和你的微信聊天记录（txt / csv / json）交给分析器，在本机自动生成带数字和图表的报告。
+一份**对感情的全身体检报告**，也是一次**对这段感情的理性分析**：在电脑上把 TA 和你的微信聊天记录（txt / csv / json）交给分析器，本机自动生成带数字和图表的报告。
+
+> **本项目在电脑上使用（推荐 Windows 电脑 + 电脑版微信）**：微信记录存在电脑里的加密数据库，密钥提取、离线解密、语音转写都在电脑上最方便、最完整；手机端受权限限制很难完整提取，操作麻烦还容易缺数据。
 
 ## 有何用
 
@@ -31,25 +33,32 @@
 
 ## 怎么用（两条路，挑一条）
 
-### 小白 / 不想碰代码：用 WorkBuddy 或豆包电脑版
+### 小白 / 不想碰代码：电脑上的本地 AI 工具都能用
 
-1. 下载安装 **WorkBuddy** 或 **豆包电脑版**（都有免费额度），打开后切到**「电脑端本地」模式**（能管理本机文件、执行本机命令的那个模式）。
-2. 把 [`小白把这段发给AI.txt`](小白把这段发给AI.txt) 拖给 AI，顺手把里面【联系人昵称】改成对方名字。
-3. 剩下的交给 AI：在本机帮你导出微信记录、调用这个开源项目跑分析、打开报告讲给你听；想查某类对话再让 AI 导成表格。
+不限于某一款软件——**WorkBuddy、豆包电脑版**，以及**其他支持本地模式（能读写电脑文件、执行本机命令）的桌面 AI 工具**都可以用：
 
-### 技术党 / 想更自由：自己下载、自己复刻
+1. 在**电脑**上安装这类 AI 工具（不少有免费额度），登录电脑版微信，并把 AI 切到**「电脑端本地」模式**（纯网页聊天窗口不能操作本机文件，不行）。
+2. 把 [`小白把这段发给AI.txt`](小白把这段发给AI.txt) 直接发给 AI，把里面【联系人昵称】改成对方名字。
+3. 剩下的交给 AI：在你的电脑本机导出记录、调用这个开源项目跑分析、打开报告讲给你听；想查某类对话再让 AI 导成表格。
 
-1. 按 [导出与密钥说明](docs/export-guide.md) 在本机导出聊天记录（也支持微信自带导出或本机图形工具导出的文件）。
-2. 下载 exe 双击拖入文件，或下载源码双击 `chatkit/一键分析.bat`；也可在 `chatkit` 目录跑命令：
+### 技术党 / 想更自由：三种实用跑法（不依赖 bat）
 
-```bash
-python chatkit.py run --profile quick --in 聊天记录.json --out out\my
-python chatkit.py export --q "关键词" --ctx 5 --out out\my --file out\my\专题.tsv
-```
+先在本机电脑按 [导出与密钥说明](docs/export-guide.md) 导出 `.txt / .csv / .json`（也可用可信的图形导出工具），然后任选一种：
 
-3. 全部源码公开：想改词表 / 阈值、加指标、接本地语义层或 MCP，随心改。
+1. **网页在线版（零安装）**：电脑浏览器打开[在线版](https://liucheshang.github.io/wechat-relationship-analyzer/analyzer.html)，把导出文件拖进去即出报告；纯浏览器本地计算，刷新即清空。
+2. **Python 命令行（最稳、跨电脑通用）**：本机装好 Python 3.9+，`git clone` 或下载 ZIP 解压源码后，在仓库根目录运行：
+   ```bash
+   python chatkit/chatkit.py doctor
+   python chatkit/chatkit.py run --profile quick --in "聊天记录.json" --out out/my
+   python chatkit/chatkit.py export --q "关键词" --ctx 5 --out out/my --file out/my/专题.tsv
+   ```
+   - 输出在 `out/my/report_quick.html`（浏览器打开）和 `专题.tsv`（直接复制或导入 Excel，制表符分隔）。
+   - Windows 若提示找不到 `python`，把命令里的 `python` 换成 `py -3`；路径含空格要加英文双引号。
+   - `--ctx` 上下文支持 `0 / 5 / 10 / 50 / day`（当天全部）；`--me 昵称 --her 昵称` 指定双方显示名；`--anonymize` 脱敏真名。
+   - 可选本机深度档：`python chatkit/chatkit.py run --profile deep --execute --in "聊天记录.json" --out out/deep`（语音转写 / 向量 / 7B 语义，缺依赖自动降级）。
+3. **exe 图形界面**：Releases 有发布时可直接下载运行；源码全公开，词表、阈值、指标、本地 7B 与 MCP 都能自行修改复刻。
 
-> 第一步的钥匙：微信电脑版记录存在本机加密数据库里，需要在本机取密钥、离线解密再导出。两条路都会帮你做这一步，原理与口令见 [导出与密钥说明](docs/export-guide.md)。
+> 为什么强调电脑端？密钥与解密只针对本机电脑版微信数据库，见 [导出与密钥说明](docs/export-guide.md)。
 
 ## 算什么（三类功能，一张表）
 
@@ -68,7 +77,7 @@ python chatkit.py export --q "关键词" --ctx 5 --out out\my --file out\my\专�
 | **第三类 · 附加功能（自己查、交给 AI 接着看）** | |
 | 语音也能一起算 | 可选本机把语音转成文字再分析，不转也能直接跑 |
 | 想查什么自己导成表格 | 输关键词，连前后 5 / 10 / 50 条或当天全部导 Excel |
-| 交给 AI 接着解读 | 内置口令，WorkBuddy / 豆包电脑版可直接调用；真名可脱敏 |
+| 交给 AI 接着解读 | 内置口令，WorkBuddy、豆包电脑版等支持本地模式的电脑 AI 都能调用；真名可脱敏 |
 
 ![报告首屏](https://liucheshang.github.io/wechat-relationship-analyzer/screenshot.png)
 

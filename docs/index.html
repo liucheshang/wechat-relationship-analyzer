@@ -41,6 +41,7 @@ td.a { color: #b9c8d8; }
 .tag-blue { background: rgba(91,141,239,.16); color: #7fb0ff; }
 .box ol { margin-left: 19px; font-size: 13px; color: #b9c8d8; }
 .box li { margin-bottom: 7px; }
+pre.cmd { background: #0b1118; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: 9px 11px; font-size: 11.5px; color: #c4b5fd; white-space: pre-wrap; word-break: break-all; margin: 6px 0; font-family: ui-monospace, Consolas, monospace; line-height: 1.6; }
 .box b { color: #e9eef4; }
 code { background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 4px; font-size: 12px; color: #a78bfa; }
 .tip { background: rgba(255,182,72,.08); border: 1px solid rgba(255,182,72,.28); border-radius: 14px; padding: 16px 18px; margin-top: 14px; font-size: 13px; color: #c9d3de; }
@@ -67,9 +68,9 @@ code { background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 4px; 
 <div class="wrap">
 
   <section class="hero">
-    <div class="pill"><span class="dot"></span> 100% 本机离线 · 不上传一条消息</div>
+    <div class="pill"><span class="dot"></span> 电脑上使用 · 本机离线计算 · 不上传聊天记录</div>
     <h1>导入你和 TA 的微信聊天记录，给这段感情做一次<em>「全身体检」：TA 有多在意你、有没有变心、感情是在变好还是变差、吵架卡在哪</em>——一份对感情的理性分析报告，全在本机运行、不上传，结果仅供参考。</h1>
-    <div class="sub">不靠猜、不靠试探，用你们真实的聊天记录做一次理性复盘</div>
+    <div class="sub">请在电脑上用（推荐 Windows 电脑 + 电脑版微信）：提取密钥、解密数据库、转写语音在电脑上最方便；手机端权限受限，提取麻烦还容易丢数据</div>
     <div class="actions">
       <a class="btn btn-primary" href="https://liucheshang.github.io/wechat-relationship-analyzer/analyzer.html">打开网页直接试用 →</a>
       <a class="btn" href="https://liucheshang.github.io/wechat-relationship-analyzer/demo_report.html">看示例报告</a>
@@ -80,7 +81,7 @@ code { background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 4px; 
   <section class="block">
     <div class="kicker">是什么</div>
     <h2 class="sec-title">一份对感情的全身体检报告</h2>
-    <p class="intro">也是一次对这段感情的理性分析：把 TA 和你的微信聊天记录（txt / csv / json）交给分析器，在本机自动算出带数字和图表的报告——三类功能见文末「算什么」。</p>
+    <p class="intro">也是一次对这段感情的理性分析：在电脑上把 TA 和你的微信聊天记录（txt / csv / json）交给分析器，本机自动算出带数字和图表的报告——三类功能见文末「算什么」。</p>
   </section>
 
   <section class="block">
@@ -115,25 +116,29 @@ code { background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 4px; 
     <div class="two">
       <div class="box">
         <span class="tag tag-green">小白 / 不想碰代码</span>
-        <h3>用 WorkBuddy 或豆包电脑版，把 txt 发给 AI</h3>
+        <h3>电脑上的本地 AI 工具都能用，把 txt 发给 AI</h3>
         <ol>
-          <li>下载安装 <b>WorkBuddy</b> 或 <b>豆包电脑版</b>（都有免费额度），打开后切到 <b>「电脑端本地」模式</b>——就是能管理本机文件、执行本机命令的那个模式。</li>
-          <li>把本项目里的 <code>小白把这段发给AI.txt</code> 直接拖给 AI，顺手把里面【联系人昵称】改成对方名字。</li>
-          <li>剩下的交给 AI：在本机帮你导出微信记录、调用这个开源项目跑分析、打开报告讲给你听；想查某类对话再让 AI 导成 Excel。</li>
+          <li>在<b>电脑</b>上装一个支持本地模式的 AI：比如 <b>WorkBuddy、豆包电脑版</b>（有免费额度），或<b>其他能读写本机文件、执行本机命令的同类桌面 AI 软件</b>。</li>
+          <li>电脑登录微信，AI 切到 <b>「电脑端本地」模式</b>（能管理本机文件、跑本机命令的那个；纯网页聊天窗口不行）。</li>
+          <li>把本项目的 <code>小白把这段发给AI.txt</code> 直接发给 AI，改好里面的【联系人昵称】，导出、分析、出报告、导 Excel 都会在你电脑上完成。</li>
         </ol>
       </div>
       <div class="box">
         <span class="tag tag-blue">技术党 / 想更自由</span>
-        <h3>自己下载、自己复刻、随便改</h3>
+        <h3>三种实用跑法，不依赖 bat</h3>
         <ol>
-          <li>按 <a href="https://liucheshang.github.io/wechat-relationship-analyzer/export-guide.html" style="color:#5ee0a0">导出与密钥说明</a> 在本机导出聊天记录（也支持用微信自带导出或本机图形工具）。</li>
-          <li>下载 exe 双击拖入文件，或下载源码双击 <code>一键分析.bat</code>；也可在 <code>chatkit</code> 里跑 <code>python chatkit.py run --profile quick</code>。</li>
-          <li>全部源码公开：想改词表/阈值、加自己的指标、接本地 7B 语义层或 MCP，都随你。</li>
+          <li><b>网页在线版（零安装）</b>：电脑浏览器打开 <a href="https://liucheshang.github.io/wechat-relationship-analyzer/analyzer.html" style="color:#5ee0a0">在线版</a>，把本机导出的 txt / csv / json 拖进去即出报告（纯浏览器本地算，刷新即清空）。</li>
+          <li><b>Python 命令行（最稳、跨电脑通用）</b>：装好 Python 3.9+ 并下载源码后，在仓库目录执行：
+            <pre class="cmd">python chatkit/chatkit.py doctor
+python chatkit/chatkit.py run --profile quick --in 聊天记录.json --out out/my
+python chatkit/chatkit.py export --q "关键词" --ctx 5 --out out/my --file out/my/专题.tsv</pre>
+            Windows 找不到 <code>python</code> 时改用 <code>py -3</code>；路径含空格加引号；<code>--ctx</code> 支持 <code>0/5/10/50/day</code>，TSV 可直接粘贴进 Excel。</li>
+          <li><b>exe 图形界面</b>：Releases 有发布时可直接下载使用；源码里的词表、阈值、指标、本地 7B（<code>--profile deep --execute</code>）与 MCP 都可自行修改。</li>
         </ol>
       </div>
     </div>
     <div class="tip">
-      两条路的第一步都是在本机导出聊天记录（微信电脑版存的是加密数据库，需本机取密钥后离线解密，不上传、用完删除）；原理与细节见 <a href="https://liucheshang.github.io/wechat-relationship-analyzer/export-guide.html">导出与密钥说明</a>。
+      无论走哪条路，第一步都是在<b>电脑本机</b>导出聊天记录（微信电脑版把记录存在本机加密数据库里，需只读内存取密钥校验后离线解密，密钥不上传、用完删除）。细节见 <a href="https://liucheshang.github.io/wechat-relationship-analyzer/export-guide.html">导出与密钥说明</a>。
     </div>
   </section>
 
@@ -158,7 +163,7 @@ code { background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 4px; 
         <tr class="grp"><td colspan="2">第三类 · 附加功能（自己查、交给 AI 接着看）</td></tr>
         <tr><td class="q">语音也能一起算</td><td class="a">可选本机把语音转成文字再分析，不转也能直接跑</td></tr>
         <tr><td class="q">想查什么自己导成表格</td><td class="a">输关键词，连前后 5 / 10 / 50 条或当天全部导 Excel</td></tr>
-        <tr><td class="q">交给 AI 接着解读</td><td class="a">内置口令，WorkBuddy / 豆包电脑版可直接调用；真名可脱敏</td></tr>
+        <tr><td class="q">交给 AI 接着解读</td><td class="a">内置口令，WorkBuddy、豆包电脑版等支持本地模式的电脑 AI 都能调用；真名可脱敏</td></tr>
       </tbody>
     </table>
   </section>
