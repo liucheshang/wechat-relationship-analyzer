@@ -134,15 +134,37 @@
 
 ---
 
+## 一键复刻技能包 `chatkit/`（给 AI / 别人直接用）
+
+仓库内 `chatkit/` 是**自包含、零第三方依赖、可整包复制**的技能入口。任何 AI 工具或任何人拿到这个文件夹，先读 `SKILL.md`，再执行三条命令即可复刻「导入 → 归一化 → 分析 → 检索 → 导出」：
+
+```bash
+cd chatkit
+python chatkit.py doctor
+python chatkit.py run --profile quick --in sample/sample_messages.json --out out/demo
+python chatkit.py export --q "排便" --ctx 5 --out out/demo --file out/demo/专题.tsv
+```
+
+- **三档口径**：`quick` 纯代码不含语音 / `voice` 含语音转写（已有 `voice_text` 时同样零依赖） / `deep` 参数化 FTS5+向量索引与本地 7B 语义层（缺依赖自动降级，不阻断）。
+- **可选深度链路**：`chatkit.py asr / index / semantic`，全部路径、模型、主机参数化，不含账号或盘符硬编码；详见 `chatkit/docs/deep.md`。
+- **MCP 接口**：`chatkit/mcp/server.py` 暴露 `chatkit_doctor / ingest / run / search / export` 5 个工具，带路径沙箱；配置见 `chatkit/mcp/README.md`。
+- **CI 自检**：`python chatkit.py` 所在目录执行 `python ci_check.py`，10 项离线回归全用虚构样例；GitHub Actions 见 `.github/workflows/chatkit.yml`。
+- **隐私**：`chatkit/out/` 已加入 `.gitignore`，包内只有虚构样例，无真实聊天记录、密钥或账号标识。
+
+---
+
 ## 聊天记录怎么导出
 
 这个工具只负责**分析**，不负责**提取**。提取要你自己在电脑上用别的开源工具做（涉及数据库解密，必须在你的电脑上跑）。
 
-常见的开源提取工具（自行搜索、自行判断是否可信）：
+常见的开源提取工具（自行搜索、自行判断是否可信，并遵守所在平台服务条款与数据合规要求）：
 
 - **WeChatMsg**（LC044）—— 图形界面，导出 CSV / TXT
-- **chatlog**（sjzar）—— 命令行，导出 JSON，可开 HTTP 接口
 - 其他 "微信聊天记录导出" 类工具
+
+> 合规提示：此前推荐的 `sjzar/chatlog` 仓库已于 2025-10-20 因微信官方函件清空，故移除该引用。
+> 本项目只做**本地分析**，不提供数据库解密、密钥提取或绕过客户端保护的能力；
+> 请仅处理你自己合法取得的数据，且不要将他人隐私记录用于未经同意的用途。
 
 **导出的字段名不用管**，`scripts/convert.py` 会自动认。
 
@@ -183,7 +205,7 @@ python scripts/txt2json.py --src 微信导出的记录.txt --out wechat_messages
 
 自动识别三种常见格式：
 - **格式A**：微信导出风格（时间+名单独一行，正文在下一行）
-- **格式B**：一行一条（`2024-09-19 22:03:04 暖木: 在吗`）
+- **格式B**：一行一条（`2024-09-19 22:03:04 小明: 在吗`）
 - **格式C**：CSV带表头
 
 转完之后，再用 `analyze.py` 分析那个JSON就行。
@@ -249,11 +271,13 @@ python scripts/txt2json.py --src 微信导出的记录.txt --out wechat_messages
 
 ---
 
-## 隐私说明
+## 隐私说明与免责声明
 
 - 在线版：所有计算都在你浏览器里完成，刷新页面数据就没了
 - 本地版：所有数据都在你电脑上，不联网
 - 不要把导出的聊天记录随便发给别人或上传到不明网站
+- 报告中的指标与判词均为**统计推断，不是心理诊断或临床建议**，也不构成对任何人的品格评价
+- 请仅在合法、经当事人知情同意的前提下处理聊天数据；本项目不承担因不当使用数据产生的任何责任
 
 ---
 

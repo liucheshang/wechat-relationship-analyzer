@@ -1,0 +1,22 @@
+name: chatkit self-check
+
+on:
+  push:
+    paths: ["chatkit/**", "scripts/**", ".github/workflows/chatkit.yml"]
+  pull_request:
+    paths: ["chatkit/**", "scripts/**", ".github/workflows/chatkit.yml"]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run offline chatkit regression (sample data only)
+        working-directory: chatkit
+        env:
+          CHATKIT_OFFLINE: "1"
+        run: python ci_check.py

@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.1",
+  "caliber": "quick_text_only",
+  "me": "我",
+  "her": "TA",
+  "anonymize": false,
+  "out_dir": "out",
+  "deep": {
+    "ollama_host": "http://127.0.0.1:11434",
+    "ollama_model": "qwen2.5:7b",
+    "embedding_model": "BAAI/bge-small-zh-v1.5",
+    "asr_model": "paraformer-zh",
+    "silk_decoder_dir": "",
+    "max_semantic_items": 200
+  },
+  "note": "Copy to config.json and edit locally. Never commit real names, wxids, keys or message data."
+}

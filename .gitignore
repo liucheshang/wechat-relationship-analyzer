@@ -16,3 +16,14 @@ _build/
 *.spec
 examples/demo_chat_深度分析报告.html
 examples/echarts.min.js
+
+# chatkit 运行时产物与本地配置（绝不入库）
+chatkit/out/
+chatkit/config.json
+chatkit/*.db
+chatkit/*.npy
+chatkit/*_key.json
+chatkit/all_keys.txt
+!chatkit/config.example.json
+!chatkit/mcp/config.example.json
+!chatkit/sample/sample_messages.json

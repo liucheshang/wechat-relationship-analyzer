@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "chatkit": {
+      "command": "python",
+      "args": ["<chatkit 绝对路径>/mcp/server.py"],
+      "env": {
+        "CHATKIT_MCP_ROOT": "<可选：允许访问的你自己的数据目录>"
+      }
+    }
+  }
+}
