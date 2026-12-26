@@ -1673,14 +1673,8 @@ def render(D, meta):
     if balance > 0.3:
         warn_html += '<div class="warn">⚠️ 双方消息量偏差较大（你 %d 条 / TA %d 条），跨人对比时请注意口径</div>' % (nMe, nHer)
 
-    _note = ('<div class="warn" style="margin-top:8px">⚠️ <b>口径订正（经当事人核实）</b>：'
-             '① 2025-08-26 → 2025-12-03 的 98 天不是「断了联系 / 冷战」，而是<b>真实分手期</b>'
-             '（2025-08-23 19:21 对方提分手，08-26 南阳见最后一面，18:07 起被删好友，12-03 12:41 对方重新加回）；'
-             '本报告已统一改称「分手期」。'
-             '② 2025-07 全月仅 57 条（只有 07-06 / 07-07 / 07-19 / 07-20 四天有记录），'
-             '原因是手机聊天记录未同步到电脑造成的<b>导出缺口</b>，不是真实低聊，'
-             '该月指标不参与任何趋势、变点或「降温起点」判定。</div>')
-    T['DATA_QUALITY'] = _note + '''
+    # 通用数据质量卡：不写死任何个人特定日期或事件
+    T['DATA_QUALITY'] = '''
     <div class="quality-card">
         <div class="q-score" style="color: %s">%d<span class="q-max">/100</span></div>
         <div class="q-info">
