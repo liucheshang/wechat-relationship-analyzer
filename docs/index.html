@@ -3,42 +3,53 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>微信聊天记录关系分析器</title>
+<title>微信聊天记录关系分析器 · 他到底在不在意你，让记录说话</title>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body { background: #0e1318; color: #e9eef4; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; line-height: 1.7; -webkit-font-smoothing: antialiased; }
-.wrap { max-width: 960px; margin: 0 auto; padding: 44px 24px 60px; }
-.header { text-align: center; margin-bottom: 30px; }
-.header h1 { font-size: clamp(24px, 3.4vw, 32px); font-weight: 800; margin-bottom: 10px; }
-.header p { color: #9fb1c4; font-size: 15px; max-width: 780px; margin: 0 auto; }
-.badge { display: inline-block; margin-top: 14px; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; background: rgba(7,193,96,0.14); color: #5ee0a0; }
-.actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
-.btn { display: inline-block; padding: 10px 18px; border-radius: 9px; font-size: 14px; font-weight: 600; text-decoration: none; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); color: inherit; }
+a { color: inherit; text-decoration: none; }
+.wrap { max-width: 960px; margin: 0 auto; padding: 42px 24px 56px; }
+.hero { text-align: center; margin-bottom: 34px; }
+.pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 14px; border-radius: 99px; font-size: 12px; font-weight: 600; background: rgba(7,193,96,.12); border: 1px solid rgba(7,193,96,.3); color: #5ee0a0; margin-bottom: 16px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #07c160; }
+.hero h1 { font-size: clamp(23px, 3.3vw, 34px); line-height: 1.5; font-weight: 800; max-width: 860px; margin: 0 auto; }
+.hero h1 em { font-style: normal; color: #5ee0a0; }
+.hero .sub { color: #93a5ba; font-size: 13px; margin-top: 12px; }
+.actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+.btn { display: inline-block; padding: 10px 18px; border-radius: 9px; font-size: 14px; font-weight: 600; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); color: inherit; }
 .btn-primary { background: #07c160; color: #06160d; border: 0; }
 .btn:hover { transform: translateY(-2px); }
 .kicker { font-size: 12px; letter-spacing: .12em; color: #5ee0a0; font-weight: 700; margin-bottom: 4px; }
-h2.sec-title { font-size: 21px; font-weight: 800; margin: 34px 0 14px; }
+h2.sec-title { font-size: 21px; font-weight: 800; margin: 0 0 12px; }
+section.block { margin-top: 34px; }
 table { width: 100%; border-collapse: collapse; background: #151d26; border: 1px solid rgba(255,255,255,.09); border-radius: 14px; overflow: hidden; font-size: 14px; }
-th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,.08); vertical-align: top; }
+th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid rgba(255,255,255,.08); vertical-align: top; }
 th { background: #1b2533; color: #93a5ba; font-size: 13px; font-weight: 600; }
-tr.grp td { background: rgba(7,193,96,.10); color: #5ee0a0; font-weight: 800; font-size: 13px; padding: 9px 16px; }
+tr.grp td { background: rgba(7,193,96,.10); color: #5ee0a0; font-weight: 800; font-size: 13px; padding: 8px 16px; }
 tr:last-child td { border-bottom: 0; }
 td.q { width: 240px; font-weight: 700; color: #e9eef4; }
 td.a { color: #b9c8d8; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
-.box { background: #151d26; border: 1px solid rgba(255,255,255,.09); border-radius: 14px; padding: 18px 20px; }
-.box h3 { font-size: 16px; margin-bottom: 6px; }
-.box p { font-size: 13px; color: #b9c8d8; }
+.intro { color: #b9c8d8; font-size: 14px; margin-bottom: 12px; }
+.asks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ask { background: #151d26; border: 1px solid rgba(255,255,255,.09); border-radius: 12px; padding: 12px 15px; font-size: 14px; color: #dbe5f0; }
+.ask b { color: #5ee0a0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.box { background: #151d26; border: 1px solid rgba(255,255,255,.09); border-radius: 14px; padding: 20px; }
+.box h3 { font-size: 16px; margin-bottom: 4px; }
+.box .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 5px; margin-bottom: 8px; }
+.tag-green { background: rgba(7,193,96,.16); color: #5ee0a0; }
+.tag-blue { background: rgba(91,141,239,.16); color: #7fb0ff; }
+.box ol { margin-left: 19px; font-size: 13px; color: #b9c8d8; }
+.box li { margin-bottom: 7px; }
 .box b { color: #e9eef4; }
-pre { background: #0d141d; border: 1px solid rgba(255,255,255,.08); border-radius: 8px; padding: 10px 12px; font-size: 12px; color: #b8d3ec; margin-top: 10px; white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, Consolas, monospace; }
-.tip { background: rgba(255,182,72,.08); border: 1px solid rgba(255,182,72,.28); border-radius: 14px; padding: 18px 20px; margin-top: 14px; font-size: 13px; color: #c9d3de; }
-.tip h3 { font-size: 15px; color: #ffb648; margin-bottom: 6px; }
+code { background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 4px; font-size: 12px; color: #a78bfa; }
+.tip { background: rgba(255,182,72,.08); border: 1px solid rgba(255,182,72,.28); border-radius: 14px; padding: 16px 18px; margin-top: 14px; font-size: 13px; color: #c9d3de; }
 .tip a { color: #5ee0a0; }
-.foot { text-align: center; margin-top: 34px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.08); color: #7f92a7; font-size: 12px; }
-.foot a { color: #5b8def; text-decoration: none; }
+.foot { text-align: center; margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.08); color: #7f92a7; font-size: 12px; }
+.foot a { color: #5b8def; }
 @media(max-width:720px){
-  .wrap{padding:30px 16px 44px}
-  .two{grid-template-columns:1fr}
+  .wrap{padding:28px 16px 42px}
+  .asks,.two{grid-template-columns:1fr}
   td.q{width:auto}
   table,tbody,tr,td{display:block;width:100%}
   thead{display:none}
@@ -51,63 +62,92 @@ pre { background: #0d141d; border: 1px solid rgba(255,255,255,.08); border-radiu
 <body>
 <div class="wrap">
 
-<div class="header">
-  <h1>微信聊天记录 · 关系分析器</h1>
-  <p>根据你在电脑上导出的微信聊天记录，自动生成两人的关系状况与情感分析报告：统计、心理学指标、感情趋势一次给全，全在本机运行、不上传，结果仅供参考。</p>
-  <span class="badge">全部在本机运行 · 聊天记录不上传</span>
-  <div class="actions">
-    <a class="btn btn-primary" href="analyzer.html">打开网页直接试用 →</a>
-    <a class="btn" href="demo_report.html">看示例报告</a>
-    <a class="btn" href="https://github.com/liucheshang/wechat-relationship-analyzer">下载源码 / exe</a>
+  <section class="hero">
+    <div class="pill"><span class="dot"></span> 100% 本机离线 · 不上传一条消息</div>
+    <h1>导入你和他的微信聊天记录，算出<em>他有多在意你、有没有变心、感情是在变好还是变差、吵架到底卡在哪</em>——全在本机运行、不上传，结果仅供参考。</h1>
+    <div class="sub">不靠猜、不靠试探，用你们真实的聊天记录说话</div>
+    <div class="actions">
+      <a class="btn btn-primary" href="analyzer.html">打开网页直接试用 →</a>
+      <a class="btn" href="demo_report.html">看示例报告</a>
+      <a class="btn" href="https://github.com/liucheshang/wechat-relationship-analyzer">下载源码 / exe</a>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="kicker">它是什么</div>
+    <h2 class="sec-title">一个在本机运行的聊天记录分析工具</h2>
+    <p class="intro">给它你和某个人的微信聊天记录（txt / csv / json），它在本机自动算出一份带数字和图表的报告：三类功能，一张表看完。</p>
+    <table>
+      <thead><tr><th>能干什么事</th><th>具体给你什么</th></tr></thead>
+      <tbody>
+        <tr class="grp"><td colspan="2">第一类 · 直接数出来的（表面统计）</td></tr>
+        <tr><td class="q">谁聊得多、聊得勤不勤</td><td class="a">总条数、每天多少条、两人各占多少</td></tr>
+        <tr><td class="q">谁先开口、谁回得慢</td><td class="a">谁先找谁、谁收尾、平均多久回、连发次数</td></tr>
+        <tr><td class="q">什么时候聊、什么时候吵</td><td class="a">按小时、周几、月份、具体日期看高峰，对照节日</td></tr>
+        <tr><td class="q">多久没联系、都在发什么</td><td class="a">整年日历图看空白天；图片/语音/红包/表情/常用词各多少</td></tr>
+
+        <tr class="grp"><td colspan="2">第二类 · 心理学参考指标（有依据的量化）</td></tr>
+        <tr><td class="q">关系健康分</td><td class="a">0~100 分，拆成情绪、冲突、相处方式等 5 项</td></tr>
+        <tr><td class="q">情绪正负面比例</td><td class="a">积极话 ÷ 消极话，看正反馈够不够</td></tr>
+        <tr><td class="q">吵架会不会伤人</td><td class="a">批评、防御、蔑视、筑墙各出现多少次</td></tr>
+        <tr><td class="q">不安时怎么反应、吵完怎么和好</td><td class="a">追问还是躲开、谁先低头、冷多久、修复率变化</td></tr>
+
+        <tr class="grp"><td colspan="2">第三类 · 附加功能（自己查、交给 AI 接着看）</td></tr>
+        <tr><td class="q">语音也能一起算</td><td class="a">可选本机把语音转成文字再分析，不转也能直接跑</td></tr>
+        <tr><td class="q">想查什么自己导成表格</td><td class="a">输关键词，连前后 5 / 10 / 50 条或当天全部导 Excel</td></tr>
+        <tr><td class="q">交给 AI 接着解读</td><td class="a">内置口令，WorkBuddy / 豆包电脑版可直接调用；真名可脱敏</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="block">
+    <div class="kicker">它有什么用</div>
+    <h2 class="sec-title">这些你偷偷想过的问题，它能帮你找答案</h2>
+    <div class="asks">
+      <div class="ask">他到底<b>在不在意你</b>、是不是真的爱你？</div>
+      <div class="ask">前段时间，他有没有<b>变心</b>或变冷？</div>
+      <div class="ask">你们俩，<b>谁更在意谁</b>、谁付出更多？</div>
+      <div class="ask">这段感情整体是在<b>变好还是变差</b>？</div>
+      <div class="ask">你们到底<b>合不合适</b>，问题卡在哪？</div>
+      <div class="ask">总为同一件事吵，<b>到底为什么</b>、每次怎么收场？</div>
+      <div class="ask">从聊天方式看，你们的<b>性格和相处模式</b>有什么毛病？</div>
+      <div class="ask">哪些月份、哪几天最容易出事？<b>接下来怎么调整</b>？</div>
+    </div>
+    <div class="tip" style="margin-top:12px">这些不是靠 AI 瞎猜，而是用你们的真实记录一条条算出来的；记录全程留在你电脑里，不上传。</div>
+  </section>
+
+  <section class="block">
+    <div class="kicker">怎么用</div>
+    <h2 class="sec-title">两条路，挑一条就行</h2>
+    <div class="two">
+      <div class="box">
+        <span class="tag tag-green">小白 / 不想碰代码</span>
+        <h3>用 WorkBuddy 或豆包电脑版，把 txt 发给它</h3>
+        <ol>
+          <li>下载安装 <b>WorkBuddy</b> 或 <b>豆包电脑版</b>（都有免费额度），打开后切到 <b>「电脑端本地」模式</b>——就是能管理本机文件、执行本机命令的那个模式。</li>
+          <li>把本项目里的 <code>小白把这段发给AI.txt</code> 直接拖给 AI，顺手把里面【联系人昵称】改成对方名字。</li>
+          <li>剩下的交给它：在本机帮你导出微信记录、调用这个开源项目跑分析、打开报告讲给你听；想查某类对话再让它导成 Excel。</li>
+        </ol>
+      </div>
+      <div class="box">
+        <span class="tag tag-blue">技术党 / 想更自由</span>
+        <h3>自己下载、自己复刻、随便改</h3>
+        <ol>
+          <li>按 <a href="export-guide.md" style="color:#5ee0a0">导出与密钥说明</a> 在本机导出聊天记录（也支持用微信自带导出或本机图形工具）。</li>
+          <li>下载 exe 双击拖入文件，或下载源码双击 <code>一键分析.bat</code>；也可在 <code>chatkit</code> 里跑 <code>python chatkit.py run --profile quick</code>。</li>
+          <li>全部源码公开：想改词表/阈值、加自己的指标、接本地 7B 语义层或 MCP，都随你。</li>
+        </ol>
+      </div>
+    </div>
+    <div class="tip">
+      <b>第一步的钥匙：聊天记录怎么从电脑里导出来。</b>微信电脑版的记录存在本机加密数据库里，需要在本机取密钥、离线解密再导出：只读内存找密钥，用数据库首页校验对了才用，导出后立刻删掉密钥，全程不联网、不上传。上面两条路都会自动帮你做这一步，细节见 <a href="export-guide.md">导出与密钥说明</a>。
+    </div>
+  </section>
+
+  <div class="foot">
+    所有计算都在你自己的电脑或浏览器里完成 · 示例数据均为虚构 · 本报告为统计推断，不是心理诊断<br>
+    <a href="index.html">首页</a> · <a href="export-guide.md">导出与密钥说明</a> · <a href="showcase.html">功能一览</a> · <a href="https://github.com/liucheshang/wechat-relationship-analyzer">GitHub 源码</a>
   </div>
-</div>
-
-<div class="kicker">它能干什么</div>
-<h2 class="sec-title" style="margin-top:4px">三类功能，一张表看懂</h2>
-<table>
-  <thead><tr><th>能干什么事</th><th>具体给你什么</th></tr></thead>
-  <tbody>
-    <tr class="grp"><td colspan="2">第一类 · 直接数出来的（表面统计）</td></tr>
-    <tr><td class="q">谁聊得多、聊得勤不勤</td><td class="a">总条数、每天多少条、两人各占多少</td></tr>
-    <tr><td class="q">谁先开口、谁回得慢</td><td class="a">谁先找谁、谁收尾、平均多久回、连发次数</td></tr>
-    <tr><td class="q">什么时候聊、什么时候吵</td><td class="a">按小时、周几、月份、具体日期看高峰，对照节日</td></tr>
-    <tr><td class="q">多久没联系、都在发什么</td><td class="a">整年日历图看空白天；图片/语音/红包/表情/常用词各多少</td></tr>
-
-    <tr class="grp"><td colspan="2">第二类 · 心理学参考指标（有依据的量化）</td></tr>
-    <tr><td class="q">关系健康分</td><td class="a">0~100 分，拆成情绪、冲突、相处方式等 5 项</td></tr>
-    <tr><td class="q">情绪正负面比例</td><td class="a">积极话 ÷ 消极话，看正反馈够不够</td></tr>
-    <tr><td class="q">吵架会不会伤人</td><td class="a">批评、防御、蔑视、筑墙各出现多少次</td></tr>
-    <tr><td class="q">不安时怎么反应、吵完怎么和好</td><td class="a">追问还是躲开、谁先低头、冷多久、修复率变化</td></tr>
-
-    <tr class="grp"><td colspan="2">第三类 · 附加功能（自己查、交给 AI 接着看）</td></tr>
-    <tr><td class="q">语音也能一起算</td><td class="a">可选本机把语音转成文字再分析，不转也能直接跑</td></tr>
-    <tr><td class="q">想查什么自己导成表格</td><td class="a">输关键词，连前后 5 / 10 / 50 条或当天全部导 Excel</td></tr>
-    <tr><td class="q">交给 AI 接着解读</td><td class="a">内置口令，WorkBuddy / 豆包电脑版可直接调用；真名可脱敏</td></tr>
-  </tbody>
-</table>
-
-<div class="kicker" style="margin-top:32px">怎么用</div>
-<h2 class="sec-title" style="margin-top:4px">两条路，挑一条</h2>
-<div class="two">
-  <div class="box">
-    <h3>自己下载来用</h3>
-    <p>下载 exe 双击拖入文件，或下载源码跑 <code>一键分析.bat</code>，浏览器自动打开报告。断网也能用。</p>
-  </div>
-  <div class="box">
-    <h3>让 AI 直接用</h3>
-    <p>装 <b>WorkBuddy</b> 或 <b>豆包桌面版</b>，切到<b>「电脑端本地」模式</b>（能管本机文件、跑本机命令），把口令发给它，让它调用本项目的 <code>chatkit</code> 并分析你导出的记录。</p>
-  </div>
-</div>
-
-<div class="tip">
-  <h3>第一步：先把聊天记录从电脑里导出来</h3>
-  微信电脑版的记录存在本机加密数据库里，需要先在本机取出密钥、离线解密再导出。原理很简单：只读内存找密钥，用数据库首页校验对了才用，解密导出后立刻删掉密钥，全程不联网、不上传。不想自己动手，可用本机导出工具，或在<b>电脑端本地模式</b>下让 AI 按 <a href="export-guide.md">导出与密钥说明</a> 帮你做。
-</div>
-
-<div class="foot">
-  所有计算都在你自己的电脑或浏览器里完成 · 示例数据均为虚构 · 本报告为统计推断，不是心理诊断<br>
-  <a href="https://github.com/liucheshang/wechat-relationship-analyzer">项目主页 / 源码</a> · <a href="export-guide.md">导出与密钥说明</a> · <a href="showcase.html">详细版功能表</a>
-</div>
 </div>
 </body>
 </html>

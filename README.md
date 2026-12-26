@@ -1,22 +1,51 @@
 # WeChat Relationship Analyzer
 
-> **根据你在电脑上导出的微信聊天记录，自动生成两人的关系状况与情感分析报告：统计、心理学指标、感情趋势一次给全，全在本机运行、不上传，结果仅供参考。**
+> **导入你和他的微信聊天记录，算出他有多在意你、有没有变心、感情是在变好还是变差、吵架到底卡在哪——全在本机运行、不上传，结果仅供参考。**
 
-| 你想做什么 | 直接点这里 |
+## 它是什么
+
+一个在本机运行的聊天记录分析工具：给它你和某个人的微信聊天记录（txt / csv / json），自动生成一份带数字和图表的报告。
+
+## 它有什么用
+
+这些你偷偷想过的问题，它能用真实记录帮你找答案：
+
+- 他到底**在不在意你**、是不是真的爱你？
+- 前段时间，他有没有**变心**或变冷？
+- 你们俩，**谁更在意谁**、谁付出更多？
+- 这段感情整体是在**变好还是变差**？
+- 你们到底**合不合适**，问题卡在哪？
+- 总为同一件事吵，**到底为什么**、每次怎么收场？
+- 从聊天方式看，你们的**性格和相处模式**有什么毛病？
+- 哪些月份、哪几天最容易出事？**接下来怎么调整**？
+
+这些不是靠 AI 瞎猜，而是用你们的真实记录一条条算出来的；记录全程留在你电脑里，不上传。
+
+## 怎么用（两条路，挑一条）
+
+### 小白 / 不想碰代码：用 WorkBuddy 或豆包电脑版
+
+1. 下载安装 **WorkBuddy** 或 **豆包电脑版**（都有免费额度），打开后切到**「电脑端本地」模式**（能管理本机文件、执行本机命令的那个模式）。
+2. 把本项目里的 [`小白把这段发给AI.txt`](小白把这段发给AI.txt) 拖给 AI，顺手把里面【联系人昵称】改成对方名字。
+3. 剩下的交给它：在本机帮你导出微信记录、调用这个开源项目跑分析、打开报告讲给你听；想查某类对话再让它导成 Excel。
+
+### 技术党 / 想更自由：自己下载、自己复刻
+
+1. 按 [导出与密钥说明](docs/export-guide.md) 在本机导出聊天记录。
+2. 下载 exe 双击拖入文件，或下载源码双击 `一键分析.bat`；也可在 `chatkit` 里跑 `python chatkit.py run --profile quick`。
+3. 全部源码公开：想改词表 / 阈值、加自己的指标、接本地 7B 语义层或 MCP，都随你。
+
+> 第一步的钥匙：微信电脑版的记录存在本机加密数据库里，需要在本机取密钥、离线解密再导出（只读内存找密钥、数据库首页校验、导出后立刻删密钥，不联网、不上传）。两条路都会帮你做这一步，细节见 [导出与密钥说明](docs/export-guide.md)。
+
+| 直接点这里 | 地址 |
 |---|---|
-| 不想装东西，打开网页拖文件 | [在线版](https://liucheshang.github.io/wechat-relationship-analyzer/analyzer.html) |
-| 聊天记录怎么从电脑里导出来（密钥与解密） | [导出与密钥说明](docs/export-guide.md) |
-| 先看报告长什么样 | [示例报告（模拟数据）](https://liucheshang.github.io/wechat-relationship-analyzer/demo_report.html) |
-| 让 WorkBuddy / 豆包一起分析 | [chatkit 技能包](chatkit/README.md) · [给 AI 的现成口令](chatkit/给AI的口令.txt) |
-| 免安装图形界面 | [Releases 下载 exe](https://github.com/liucheshang/wechat-relationship-analyzer/releases) |
+| 在线版（打开网页拖文件） | [analyzer.html](https://liucheshang.github.io/wechat-relationship-analyzer/analyzer.html) |
+| 示例报告（模拟数据） | [demo_report.html](https://liucheshang.github.io/wechat-relationship-analyzer/demo_report.html) |
+| 导出与密钥说明 | [docs/export-guide.md](docs/export-guide.md) |
+| 给 AI 的完整口令 | [chatkit/给AI的口令.txt](chatkit/给AI的口令.txt) |
+| 免安装 exe | [Releases](https://github.com/liucheshang/wechat-relationship-analyzer/releases) |
 
-## 最快三步（不用学命令）
-
-1. **导出**：按 [导出与密钥说明](docs/export-guide.md) 在本机把聊天记录导成 `.txt / .csv / .json`；也可切换到 WorkBuddy / 豆包桌面版的**电脑端本地模式**，让 AI 按说明在本机帮你导出（只读内存校验密钥、离线解密、密钥不上传、用完即删）。
-2. **分析**：双击 exe 把文件拖进窗口；或打开在线版；或把文件拖到 `chatkit/一键分析.bat` 上松开。
-3. **深入**：浏览器打开带图表的报告；想按任意关键词统计相关消息和上下文，把文件与 `chatkit/SKILL.md` 交给 WorkBuddy，或先导出 TSV 再发给豆包解读。
-
-## 它能干什么（三类，一张表）
+## 它能算什么（三类功能，一张表）
 
 | 能干什么事 | 具体给你什么 |
 |---|---|
@@ -34,11 +63,6 @@
 | 语音也能一起算 | 可选本机把语音转成文字再分析，不转也能直接跑 |
 | 想查什么自己导成表格 | 输关键词，连前后 5 / 10 / 50 条或当天全部导 Excel |
 | 交给 AI 接着解读 | 内置口令，WorkBuddy / 豆包电脑版可直接调用；真名可脱敏 |
-
-### 两种用法
-
-- **自己下载来用**：下载 exe 双击拖入文件，或下载源码双击 `一键分析.bat`，浏览器自动出报告；断网也能用。
-- **让 AI 直接用**：装 WorkBuddy 或豆包桌面版，**切到「电脑端本地」模式**（能管本机文件、跑本机命令），按 [`给AI的口令.txt`](chatkit/给AI的口令.txt) 让它先在本机导出聊天记录，再调用 `chatkit` 分析、导表。
 
 ![报告首屏](https://liucheshang.github.io/wechat-relationship-analyzer/screenshot.png)
 
