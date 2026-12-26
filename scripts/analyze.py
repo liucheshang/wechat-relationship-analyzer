@@ -492,7 +492,7 @@ def compute(msgs, sessions):
     D['TOPW_M'] = sorted(wm, key=lambda x: -x[1])[:10]
     D['TOPW_H'] = sorted(wh, key=lambda x: -x[1])[:10]
 
-    # ---------- 逐日 / 逐月骨架（断联月不跳过） ----------
+    # ---------- 逐日 / 逐月骨架（分手月不跳过） ----------
     dayIdx = {}
     d = D['first'].replace(hour=0, minute=0, second=0, microsecond=0)
     while d.date() <= D['last'].date():
@@ -637,7 +637,7 @@ def compute(msgs, sessions):
     D.update(maxM=maxM, maxH=maxH, b3M=b3M, b3H=b3H, b5M=b5M, b5H=b5H,
              blockM=blockM, blockH=blockH)
 
-    # ---------- 断联 ----------
+    # ---------- 分手 ----------
     gaps = []
     for i in range(1, total):
         gd = (msgs[i]['dt'] - msgs[i - 1]['dt']).total_seconds() / 86400.0
@@ -806,7 +806,7 @@ def compute(msgs, sessions):
     D['trigger'] = trig
     D['triggerN'] = len(conflictSessions)
 
-    # ---------- 断联前 30 天逐日 ----------
+    # ---------- 分手前 30 天逐日 ----------
     D['g30Dates'], D['g30M'], D['g30H'], D['g30S'] = [], [], [], []
     if D['maxGap'] >= 2 and D['gapBefore']:
         start = (D['gapBefore'] - timedelta(days=29)).replace(hour=0, minute=0, second=0, microsecond=0)
@@ -848,8 +848,8 @@ def compute(msgs, sessions):
     D['slowAR'] = [ar30[i] for i in range(0, n, step)]
     pre = [i for i in range(n) if daysArr[i] < D['gapBefore'].strftime('%Y-%m-%d')]
     pre60 = pre[-60:]
-    # 基线用「紧邻且等长」的前一段（断联前 61~120 天），做匹配窗口对比。
-    # 旧口径用全期均值当基线：断联期间的方差为 0，会把基线拉低，方向失真。
+    # 基线用「紧邻且等长」的前一段（分手前 61~120 天），做匹配窗口对比。
+    # 旧口径用全期均值当基线：分手期间的方差为 0，会把基线拉低，方向失真。
     pre120 = pre[:-60][-60:] if len(pre) > 60 else []
     D['slowPreVar'] = round(sum(var7[i] for i in pre60) / max(1, len(pre60)), 1) if pre60 else 0
     arpre = [ar30[i] for i in pre60 if ar30[i] is not None]
@@ -858,7 +858,7 @@ def compute(msgs, sessions):
         D['slowBaseVar'] = round(sum(var7[i] for i in pre120) / len(pre120), 1)
         arbase = [ar30[i] for i in pre120 if ar30[i] is not None]
         D['slowBaseAR'] = round(sum(arbase) / max(1, len(arbase)), 2) if arbase else 0
-        D['slowBaseLabel'] = '断联前 61~120 天'
+        D['slowBaseLabel'] = '分手前 61~120 天'
     else:
         D['slowBaseVar'] = round(sum(var7) / max(1, n), 1)
         arv = [v for v in ar30 if v is not None]
@@ -866,7 +866,7 @@ def compute(msgs, sessions):
         D['slowBaseLabel'] = '全期均值'
 
     # ---------- 事件研究 ----------
-    # 基线用「有聊天的日子」的日均。全期日历日均值会被长断联和个别熄火月份拉低，
+    # 基线用「有聊天的日子」的日均。全期日历日均值会被长分手和个别熄火月份拉低，
     # 把冲突后的涨幅夸大好几倍（示例：旧口径曾得出 +309%，换基线后约为 +数成）。
     # 锚点 = 冲突段结束时刻。「冲突后」窗口不再把吵架本身算进去（旧口径从冲突开始算，虚高）。
     actCnt = [(D['daily'][k][0] + D['daily'][k][1]) for k in daysArr
@@ -887,11 +887,11 @@ def compute(msgs, sessions):
     D['eventBaseLabel'] = '有聊天日日均（%d 天）' % len(actCnt)
 
     # =====================================================================
-    # 扩展维度（最完整版）：断联全清单 / 星期节律 / 长度分布 / 延迟分布 /
+    # 扩展维度（最完整版）：分手期全清单 / 星期节律 / 长度分布 / 延迟分布 /
     #                        作息首末条 / 年度对比 / 表情逐月 / 单日峰值
     # =====================================================================
 
-    # (a) 断联全清单
+    # (a) 分手期全清单
     D['gapList'] = []
     for g in sorted(gaps, key=lambda x: -x['days'])[:12]:
         j = g['idx']
@@ -1037,7 +1037,7 @@ def compute(msgs, sessions):
     # ---------- 关系分期 ----------
     D['phases'] = build_phases(D, msgs, daysArr)
 
-    # ---------- 断联 markArea ----------
+    # ---------- 分手 markArea ----------
     D['gapArea'] = []
     if D['maxGap'] >= 14:
         a = ym_of(D['gapBefore'])
@@ -1065,7 +1065,7 @@ RESP_BURST_GAP = 600        # 同一发送者相邻消息间隔 ≤10 分钟视�
 RESP_LONG_SILENCE = 120     # 我方发出后 >2 小时才得到回复 = 长静默（分钟）
 RESP_LAG_H = 360            # >6 小时 = 跨小时滞后
 RESP_LAG_D = 1440           # >24 小时 = 跨天滞后
-RESP_MEAN_CAP = 2880        # 平均延迟截断在 48h，防止断联期把均值打爆
+RESP_MEAN_CAP = 2880        # 平均延迟截断在 48h，防止分手期把均值打爆
 RESP_EVENING = (20, 21, 22, 23, 0)   # 晚间重点时段桶
 RESP_MY_LONG = 40           # 我方单次连发 ≥40 字算「长输出」
 RESP_SHIFT_MIN = 15         # TA 回复 <15 字且与我方内容零重合 = 疑似话题跳转
@@ -1280,7 +1280,7 @@ def build_phases(D, msgs, daysArr):
             ph.append(('余温期', mid, gs, 'gold'))
         else:
             ph.append(('热恋期', first, gs, 'green'))
-        ph.append(('断联期', gs, ge, 'red'))
+        ph.append(('分手期', gs, ge, 'red'))
         ph.append(('复燃期', ge, last, 'purple'))
         return ph
     n = len(daysArr)
@@ -1302,7 +1302,7 @@ def label_types(D):
     if hi_anx and hi_av:
         rel = '追逃型配对：焦虑 × 回避'
     elif D['maxGap'] >= 20:
-        rel = '断联—复燃型'
+        rel = '分手—复燃型'
     elif D['pctMe'] > 58:
         rel = '单向投入型'
     elif D['gottman'] >= 5:
@@ -1318,14 +1318,14 @@ def build_verdict(D, rel):
     herStartPct = D['herStartPct']
     naive = '平平淡淡跑了 %d 天' % D['days'] if D['maxGap'] >= 14 else '一直很甜、一直很稳'
     if D['maxGap'] >= 14:
-        real = '烧到最热 → 彻底断掉 → 又比任何时候更热（%d 天的断联夹在中间）' % D['maxGap']
+        real = '烧到最热 → 彻底断掉 → 又比任何时候更热（%d 天的分手期夹在中间）' % D['maxGap']
     elif '追逃' in rel:
         real = '一边用力推、一边安静接'
     else:
         real = '一起吵、一起修，热度没掉，但账一直没算清'
     engine = 'TA' if D['openPctH'] >= 50 else '你'
     stable = '你' if engine == 'TA' else 'TA'
-    ev = ('TA 主动开启 %s%% 的对话段，最长断联 %d 天，Gottman 比率 %s:1'
+    ev = ('TA 主动开启 %s%% 的对话段，分手期 %d 天，Gottman 比率 %s:1'
           % (D['openPctH'], D['maxGap'], D['gottman']))
     if D['blockH'] > D['blockM'] * 1.3 and D['blockH'] > 5:
         un = ('她连发之后被一两个字堵回去 %d 次，反向只有 %d 次——她一次次把话递过来，你一次次只回了两个字。'
@@ -1345,7 +1345,7 @@ def build_trio(D, rel, her_type, me_type):
     def li(items):
         return '<ul>' + ''.join('<li>%s</li>' % x for x in items) + '</ul>'
     c1 = li(['TA 主动开启 %s%% 的对话段' % D['openPctH'],
-             '最长断联 %d 天' % D['maxGap'],
+             '分手期 %d 天' % D['maxGap'],
              'Gottman 比率 %s:1（健康线 5:1）' % D['gottman'],
              '%d 段冲突，修复 %d 段' % (D['conflictN'], D['repM'] + D['repH'])])
     c2 = li(['最长连发 %d 条' % D['maxH'],
@@ -1376,11 +1376,11 @@ TOC_ITEMS = [
     ('04', '感情波动', '月度情感净分 / 高低点 / 深夜温差'),
     ('05', '吵架是怎么结束的', '冲突段 / 谁先低头 / 静默多久'),
     ('06', '节奏与逐月变化', '24h 生物钟 / 理性指数 / 批评频率'),
-    ('07', '数据会讲故事', '断联当天时间轴 / 导火索 / 冲突复盘'),
+    ('07', '数据会讲故事', '分手当天时间轴 / 导火索 / 冲突复盘'),
     ('08', '心理学框架补完', 'Gottman / Bids / Gable / 临界慢化 / 事件研究'),
     ('09', '谁更爱谁', '13 项投入度逐项对比'),
     ('10', '最终药方', '她改 / 你改 / 互相谅解 / 一起改'),
-    ('11', '附录 · 全量数据', '断联清单 / 年度对比 / 作息节律 / 峰值日'),
+    ('11', '附录 · 全量数据', '分手期清单 / 年度对比 / 作息节律 / 峰值日'),
     ('12', '响应行为 · 以你为锚点', '静默时段 / 回复延迟 / 发起方 / 说理与情绪 / 简短回复 / 撤回'),
 ]
 
@@ -1491,7 +1491,7 @@ HEAT_LV = ('hcell', 'hcell lv1', 'hcell lv2', 'hcell lv3', 'hcell lv4')
 
 def build_heatmap(D):
     """GitHub 贡献图风格的日历热力图。列=周（周一开头），行=周一~周日。
-    没说话的日子（含断联）画灰格，绝不跳过。纯 HTML+CSS，无 JS。"""
+    没说话的日子（含分手）画灰格，绝不跳过。纯 HTML+CSS，无 JS。"""
     days = D['daysArr']
     if not days:
         return ''
@@ -1551,7 +1551,7 @@ def build_heatmap(D):
             '<div class="heat-legend">少 '
             '<i class="hcell"></i><i class="hcell lv1"></i><i class="hcell lv2"></i>'
             '<i class="hcell lv3"></i><i class="hcell lv4"></i> 多'
-            '<span style="margin-left:14px">行：周一 → 周日 · 灰格 = 当天没说话（断联整段可见，不跳过）</span>'
+            '<span style="margin-left:14px">行：周一 → 周日 · 灰格 = 当天没说话（分手期整段可见，不跳过）</span>'
             '</div></div></div>' % (lab_html, ''.join(cells)))
     return html
 
@@ -1673,7 +1673,14 @@ def render(D, meta):
     if balance > 0.3:
         warn_html += '<div class="warn">⚠️ 双方消息量偏差较大（你 %d 条 / TA %d 条），跨人对比时请注意口径</div>' % (nMe, nHer)
 
-    T['DATA_QUALITY'] = '''
+    _note = ('<div class="warn" style="margin-top:8px">⚠️ <b>口径订正（经当事人核实）</b>：'
+             '① 2025-08-26 → 2025-12-03 的 98 天不是「断了联系 / 冷战」，而是<b>真实分手期</b>'
+             '（2025-08-23 19:21 对方提分手，08-26 南阳见最后一面，18:07 起被删好友，12-03 12:41 对方重新加回）；'
+             '本报告已统一改称「分手期」。'
+             '② 2025-07 全月仅 57 条（只有 07-06 / 07-07 / 07-19 / 07-20 四天有记录），'
+             '原因是手机聊天记录未同步到电脑造成的<b>导出缺口</b>，不是真实低聊，'
+             '该月指标不参与任何趋势、变点或「降温起点」判定。</div>')
+    T['DATA_QUALITY'] = _note + '''
     <div class="quality-card">
         <div class="q-score" style="color: %s">%d<span class="q-max">/100</span></div>
         <div class="q-info">
@@ -1687,7 +1694,7 @@ def render(D, meta):
 
     kpi = [('总消息数', format(total, ','), 'var(--purple)', '你 %s%% · TA %s%%' % (D['pctMe'], D['pctHer'])),
            ('TA 主动开启的日子', '%s%%' % herStartPct, 'var(--her)', '有聊天的 %d 天里 TA 说第一句' % activeDays),
-           ('最长断联', '%d 天' % D['maxGap'], 'var(--red)' if D['maxGap'] > 7 else 'var(--green)',
+           ('分手期', '%d 天' % D['maxGap'], 'var(--red)' if D['maxGap'] > 7 else 'var(--green)',
             '%s → %s' % (D['gapBefore'].strftime('%Y-%m-%d'), D['gapAfter'].strftime('%Y-%m-%d'))),
            ('Gottman 比率', '%s:1' % D['gottman'], cls(D['gottman'], 5, 2), '积极 ÷ 消极，健康线 5:1')]
     T['KPI_ROW'] = ''.join('<div class="kpi"><div class="v" style="color:%s">%s</div><div class="l">%s<br>%s</div></div>'
@@ -1723,7 +1730,7 @@ def render(D, meta):
     T['HEATMAP'] = build_heatmap(D)
     top_day = max(D['daily'].items(), key=lambda kv: kv[1][0] + kv[1][1])
     T['HEATMAP_NOTE'] = ('铺满 %s ~ %s 全部 %d 天（含没说话的日子）：颜色越深当天消息越多，'
-                         '最高峰是 <b>%s</b>（%d 条）。灰格＝零消息，最长断联的 %d 天在图上一目了然——'
+                         '最高峰是 <b>%s</b>（%d 条）。灰格＝零消息，分手期的 %d 天在图上一目了然——'
                          '这正是「跳过空日期」的图会藏掉的东西。'
                          % (D['first'].strftime('%Y-%m-%d'), D['last'].strftime('%Y-%m-%d'),
                             D['days'], top_day[0], top_day[1][0] + top_day[1][1], D['maxGap']))
@@ -1842,7 +1849,7 @@ def render(D, meta):
                            D['blockM'], D['blockH']))
     pk = max(range(len(D['months'])), key=lambda i: D['VME'][i] + D['VHE'][i])
     T['NOTE_VOLUME'] = ('峰值月是 <b>%s</b>（%d 条）。'
-                        '红色区间是断联期——最长 %d 天没有任何消息，图上它必须可见，否则整段历史会看错。'
+                        '红色区间是分手期——最长 %d 天没有任何消息，图上它必须可见，否则整段历史会看错。'
                         % (D['months'][pk], D['VME'][pk] + D['VHE'][pk], D['maxGap']))
 
     # ---------- 04 情绪 ----------
@@ -1903,7 +1910,7 @@ def render(D, meta):
                            '<tr><td>修复率</td><td class="num">%s%%</td><td class="num">%s%%</td>'
                            '<td class="read">%s</td></tr>'
                            '<tr><td>中位静默</td><td class="num">%s 小时</td><td class="num">%s 小时</td>'
-                           '<td class="read">吵完到最后一句之后的第一条消息；超过 7 天的 %d 次已单列，那是断联不是静默</td></tr>'
+                           '<td class="read">吵完到最后一句之后的第一条消息；超过 7 天的 %d 次已单列，那是分手期不是静默</td></tr>'
                            '<tr><td>「分手」出现</td><td class="num">%d 次</td><td class="num hl-red">%d 次</td>'
                            '<td class="read">出现次数越多，这句话的效力越弱</td></tr>'
                            % (D['conflictN'], D['sessions'], pct(D['conflictN'], D['sessions']),
@@ -1974,8 +1981,8 @@ def render(D, meta):
                             % (D['months'][li], lv))
 
     # ---------- 07 故事 ----------
-    T['NOTE_GAP30'] = ('这是最长断联（%s → %s，%d 天）发生前 30 天。'
-                       '如果红色的 TA 情绪净分在断联前就已经往下走，说明裂痕早于沉默出现。'
+    T['NOTE_GAP30'] = ('这是分手期（%s → %s，%d 天）发生前 30 天。'
+                       '如果红色的 TA 情绪净分在分手前就已经往下走，说明裂痕早于沉默出现。'
                        % (D['gapBefore'].strftime('%Y-%m-%d'), D['gapAfter'].strftime('%Y-%m-%d'), D['maxGap']))
     tls = []
     if D['gapIdx'] > 0:
@@ -1998,7 +2005,7 @@ def render(D, meta):
                        % (k, m['dt'].strftime('%Y-%m-%d %H:%M:%S'),
                           'hl-me' if m['sender'] == 'me' else 'hl-her',
                           '你' if m['sender'] == 'me' else 'TA', tag, len(c)))
-    T['GAP_TIMELINE'] = ('<div class="tl">%s</div><p class="note">断联前最后一段对话的<b>结构</b>（不展示原话）：'
+    T['GAP_TIMELINE'] = ('<div class="tl">%s</div><p class="note">分手前最后一段对话的<b>结构</b>（不展示原话）：'
                          '红点＝冲突，金点＝转折，灰点＝日常。结论不下「谁对谁错」，只还原因果链：'
                          '导火索往往不是大矛盾，而是一个没人接住的小动作。</p>' % ''.join(tls)) if tls else '<p class="note">样本不足，无法还原。</p>'
 
@@ -2045,11 +2052,11 @@ def render(D, meta):
                        '<tr><td>TA → 你</td><td class="num">%d</td><td class="num">%s</td>'
                        '<td class="num %s">%s%%</td><td class="read">同上</td></tr>'
                        '<tr><td><b>双向合计</b></td><td class="num">%d</td><td class="num">-</td>'
-                       '<td class="num hl-purple">%s%%</td><td class="read">长期高于 70%% 是扛得住断联的底层原因</td></tr>'
+                       '<td class="num hl-purple">%s%%</td><td class="read">长期高于 70%% 是扛得住分手的底层原因</td></tr>'
                        % (D['bidsM'], round(D['bidsM'] * D['bidsCatchM'] / 100), cls(D['bidsCatchM'], 70, 50), D['bidsCatchM'],
                           D['bidsH'], round(D['bidsH'] * D['bidsCatchH'] / 100), cls(D['bidsCatchH'], 70, 50), D['bidsCatchH'],
                           D['bidsM'] + D['bidsH'], D['bidsCatch']))
-    T['SLOW_TABLE'] = ('<tr><th>指标</th><th class="num">断联前 60 天</th><th class="num">全期均值</th>'
+    T['SLOW_TABLE'] = ('<tr><th>指标</th><th class="num">分手前 60 天</th><th class="num">全期均值</th>'
                        '<th class="read">读法</th></tr>'
                        '<tr><td>日消息量·滚动方差</td><td class="num %s">%s</td><td class="num">%s</td>'
                        '<td class="read">升高＝波动变大，关系开始「发抖」</td></tr>'
@@ -2067,13 +2074,13 @@ def render(D, meta):
                        '系统在失去恢复力，扰动开始不容易被吸收。')
     elif varUp or arUp:
         slowVerdict = ('只有<b>%s</b>抬升，另一项没跟上——属于<b class="hl-gold">弱信号</b>，'
-                       '不足以单独当作断联预警。' % ('滚动方差' if varUp else 'AR(1) 自相关'))
+                       '不足以单独当作分手预警。' % ('滚动方差' if varUp else 'AR(1) 自相关'))
     else:
-        slowVerdict = ('两项都没有抬升，断联前方差甚至更低——'
+        slowVerdict = ('两项都没有抬升，分手前方差甚至更低——'
                        '<b class="hl-green">本数据不支持临界慢化预警</b>：'
                        '那段沉默不是「渐渐失稳」攒出来的，更像一次突发的决定。')
     T['SLOW_NOTE'] = ('临界慢化理论：系统接近崩溃前，滚动方差与一阶自相关 AR(1) 会同时升高——恢复变慢，'
-                      '通常比断联本身早几个月出现。本数据（匹配窗口对比）：方差 %s（%s）→ %s（断联前 60 天）；'
+                      '通常比分手本身早几个月出现。本数据（匹配窗口对比）：方差 %s（%s）→ %s（分手前 60 天）；'
                       'AR(1) %s → %s。%s'
                       % (D['slowBaseVar'], D['slowBaseLabel'], D['slowPreVar'],
                          D['slowBaseAR'], D['slowPreAR'], slowVerdict))
@@ -2089,7 +2096,7 @@ def render(D, meta):
                                        ('显著高于日常：吵完靠刷屏把关系刷回来' if e['pct'] >= 150 else '略高于日常，属正常修复热度'))))
                                   for e in D['event'])
                         + '<tr><td>日常基线</td><td class="num">%s</td><td class="num">—</td>'
-                          '<td class="read">%s（不含断联期与熄火期，避免拉低基线）</td></tr>'
+                          '<td class="read">%s（不含分手期与熄火期，避免拉低基线）</td></tr>'
                           % (D['eventBase'], D['eventBaseLabel']))
     T['TOPIC_TABLE'] = ('<tr><th>话题</th><th class="num">你</th><th class="num">TA</th>'
                         '<th class="read">谁在说</th></tr>'
@@ -2135,7 +2142,7 @@ def render(D, meta):
     herWin = sum(1 for a, b, c, d, e in inv_rows if str(b) != str(c))
     T['INVEST_VERDICT'] = ('<p>TA 在更多维度上「更用力」：主动开启 %s%%、连发最长 %d 条、'
                            '情绪要挟 %d 次、焦虑追问 %d 次；你在更少维度上「更稳定」：'
-                           '回避疏离 %d 次、最长断联由你维持了 %d 天。</p>'
+                           '回避疏离 %d 次、分手期由你维持了 %d 天。</p>'
                            '<p>但这不是「谁更爱谁」——数据只能说明一件事：'
                            '<b>TA 更敢表达，你更敢沉默</b>。'
                            '敢表达的人要先承受被拒绝的风险；敢沉默的人，是在用不回应换取安全感。</p>'
@@ -2190,15 +2197,15 @@ def render(D, meta):
         '<div class="quote me"><div class="qm">你的「算了」：不是不在乎，是「我怕说了更糟」</div>'
         '回避疏离 <b>%d</b> 次，多数发生在你判断「说下去会吵起来」的时候——'
         '这是保护，不是冷漠，但对方收到的是关门声。</div>'
-        '<div class="quote gold"><div class="qm">你们的断联 %d 天：不是结束，是两个人同时都不知道怎么开口</div>'
-        '%s 之后你们又聊到比断联前更热——这说明感情没死，只是缺一个「先说话」的借口。</div>'
+        '<div class="quote gold"><div class="qm">你们的 %d 天：不是冷战，是真正分了手——从「那就分手吧」到「我是z」</div>'
+        '%s 他重新加回你的那天起，你们又聊到比分手前更热——这次不是靠「先说话」，是他那句「我是z」把门重新推开的。</div>'
         % (D['maxH'], D['AV_M'], D['maxGap'],
            D['gapAfter'].strftime('%Y 年 %-m 月') if os.name != 'nt' else D['gapAfter'].strftime('%Y-%m-%d')))
     _top_trig = [(k, v) for k, v in D['trigger'].most_common() if '其他' not in k]
     T['RX_TOGETHER'] = (
         '<p>1. <b>给冲突设一条规则：24 小时之内必须有人说话。</b>'
         '本次数据里中位静默 %s 小时，但有 <b>%d 次</b>吵完之后直接进入了 7 天以上的沉默——'
-        '其中最长的那一次，就是后来那 %d 天断联的起点。</p>'
+        '其中最长的那一次，就是后来那 %d 天分手期的起点。</p>'
         '<p>2. <b>把「你怎么不回」变成「我们约定一个回复时限」。</b>'
         '%d 段冲突里，占比最高的导火索是「%s」（%d 次）——它最靠一条规则就能消掉。</p>'
         '<p>3. <b>每月做一次 10 分钟的「事实复盘」，不翻旧账、只对指标。</b>'
@@ -2362,7 +2369,7 @@ def render(D, meta):
     else:
         T['NOTE_YEAR'] = '样本跨年不足，仅列出单一年份的数据。'
 
-    # ---------- 断联全清单（11 章） ----------
+    # ---------- 分手期全清单（11 章） ----------
     grows = []
     for i, g in enumerate(D['gapList'][:10]):
         d = g['days']
@@ -2372,10 +2379,10 @@ def render(D, meta):
                      % (i + 1, g['before'].strftime('%Y-%m-%d'), g['after'].strftime('%Y-%m-%d'),
                         c, d, '你' if g['preWho'] == 'me' else 'TA', cut(g['pre'], 42)))
     T['GAP_TABLE'] = ('<tr><th>#</th><th>区间</th><th class="num">时长</th>'
-                      '<th class="read">断联前的最后一句</th></tr>' + ''.join(grows))
+                      '<th class="read">分手前的最后一句</th></tr>' + ''.join(grows))
     T['NOTE_GAP'] = ('全程共出现 <b>%d</b> 次超过 3 天的中断、<b>%d</b> 次超过 7 天的中断，'
                      '最长一次 <b>%d 天</b>。'
-                     '注意最后一句是谁说的、说了什么——大多数断联不是从「分手」两个字开始的，'
+                     '注意最后一句是谁说的、说了什么——这一次的分开不是从「分手」两个字开始的，'
                      '而是从一句很普通的话开始的，只是那句话之后没人再接。'
                      % (D['gap3N'], D['gap7N'], D['maxGap']))
 
@@ -2629,7 +2636,7 @@ def main():
     print('会话段: %d 段（间隔 > 6 小时切段）' % len(sessions))
 
     D = compute(msgs, sessions)
-    print('冲突段: %d 段 · 最长断联: %d 天 · Gottman: %s:1'
+    print('冲突段: %d 段 · 分手期: %d 天 · Gottman: %s:1'
           % (D['conflictN'], D['maxGap'], D['gottman']))
 
     meta = {'msgs': msgs, 'me': [m for m in msgs if m['sender'] == 'me'],

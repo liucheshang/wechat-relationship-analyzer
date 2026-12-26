@@ -133,15 +133,69 @@ footer b{color:var(--muted)}
 .hcell.hmask{background:transparent}
 .heat-legend{display:flex;align-items:center;gap:4px;font-size:10.5px;color:var(--dim);margin-top:9px}
 .heat-legend .hcell{width:10px;height:10px}
+/* ---------- 科研格式 · 手机/电脑响应式增强 ---------- */
+.toc-mobile{display:none;position:sticky;top:0;z-index:40;background:rgba(14,19,24,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:8px 12px;margin:0 -20px 12px}
+.toc-mobile .chips{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.toc-mobile .chips::-webkit-scrollbar{display:none}
+.toc-mobile a{flex:0 0 auto;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--text);text-decoration:none;font-size:12px;white-space:nowrap}
+.toc-mobile a.on{background:var(--green);color:#082016;font-weight:700}
+.meta-bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.meta{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:11.5px;color:var(--muted)}
+.meta b{color:var(--text);font-variant-numeric:tabular-nums}
+.read-guide{background:rgba(7,193,96,.06);border:1px solid rgba(7,193,96,.22);border-radius:10px;padding:12px 16px;margin:14px 0;font-size:12.5px;color:var(--muted);line-height:1.75}
+.read-guide b{color:var(--text)}
+.read-guide .lv{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:4px;margin-right:4px}
+.read-guide .lv.f{background:rgba(91,141,239,.18);color:var(--me)}
+.read-guide .lv.i{background:rgba(255,182,72,.18);color:var(--gold)}
+.read-guide .lv.h{background:rgba(255,255,255,.08);color:var(--dim)}
+.table-wrap{margin:10px 0}
+.swipe-tip{display:none;font-size:11px;color:var(--green);margin-bottom:5px}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:8px}
+.table-scroll table{border:0;margin:0}
+details.fold{border:1px solid var(--line);border-radius:8px;margin:10px 0;background:rgba(255,255,255,.02)}
+details.fold summary{cursor:pointer;padding:8px 12px;font-size:12.5px;color:var(--green);font-weight:600;user-select:none}
+details.fold .fold-body{padding:0 10px 8px}
+#tipbar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);background:#e9eef4;color:#0e1318;padding:9px 16px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#tipbar.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:820px){
+.toc-mobile{display:block;margin:0 -14px 12px}
+.wrap{padding:0 14px 50px}
+.hero-title{font-size:23px}
+.kpi-row{gap:8px;margin:14px 0 6px}
+.kpi{padding:13px 10px;border-radius:10px}
+.kpi .v{font-size:22px}
+.trio>div{padding:15px}
+.verdict{padding:15px 16px;font-size:13px}
+.card{padding:15px 14px;border-radius:10px}
+.chart{height:240px}.chart-sm{height:210px}
+.swipe-tip{display:block}
+h2{font-size:18px}
+section{padding:26px 0 4px}
+.tl-t{min-width:88px;display:block}
+}
+@media(max-width:420px){.kpi .v{font-size:20px}.chart{height:215px}.chart-sm{height:190px}}
+@media print{body{background:#fff;color:#000}.toc,.toc-mobile,#tipbar,.swipe-tip{display:none}.card,.verdict,.trio,.kpi{break-inside:avoid}}
 </style>
 </head>
 <body>
+<div class="toc-mobile"><div class="chips"></div></div>
 <div class="wrap">
 
 <!-- ==================== HERO ==================== -->
 <div class="hero-title">{{HERO_TITLE}}</div>
 <p class="lead">{{HEADLINE}}</p>
 <p class="note" style="border:none;padding:0;margin-top:-6px">{{SENDER_NOTE}}</p>
+<div class="meta-bar">
+<span class="meta">方法 <b>全量统计 · 零 AI</b></span>
+<span class="meta">复算性 <b>同输入同输出</b></span>
+<span class="meta">数据 <b>不出本机</b></span>
+<span class="meta">配套 <b>吵架全脉络 V2 / 时间锚点分析</b></span>
+</div>
+<div class="read-guide"><b>阅读口径（三层结论）：</b>
+<span class="lv f">观察事实</span> 数字直接算出、可复算 →
+<span class="lv i">行为解释</span> 对行为作用的合理推断 →
+<span class="lv h">谨慎假设</span> 证据不足的待验证猜想。
+依恋/画像类判词属统计推断，<b>不是心理诊断</b>；健康分是模型内加权结果，不是临床量表。</div>
 
 {{DATA_QUALITY}}
 
@@ -219,20 +273,20 @@ footer b{color:var(--muted)}
 <div class="card"><h3>24 小时聊天生物钟</h3><div class="chart" id="c_clock"></div><p class="note">{{NOTE_CLOCK}}</p></div>
 <div class="card"><h3>全年节奏 · 日历热力图</h3>{{HEATMAP}}<p class="note">{{HEATMAP_NOTE}}</p></div>
 <div class="grid2">
-<div class="card"><h3>修复率逐月</h3><div class="chart-sm" id="c_repair"></div><p class="note">冲突段结束后由谁先发出非冲突消息。断联月无冲突段，记为空。</p></div>
+<div class="card"><h3>修复率逐月</h3><div class="chart-sm" id="c_repair"></div><p class="note">冲突段结束后由谁先发出非冲突消息。分手期月份无冲突段，记为空。</p></div>
 <div class="card"><h3>理性指数逐月</h3><div class="chart-sm" id="c_rational"></div><p class="note">理性指数＝含「因为/所以/其实/应该」等推演词的消息占比。越高越像在解决问题，越低越像在表达情绪。</p></div>
 </div>
 <div class="card"><h3>批评频率与情绪净分 · 逐月</h3><div class="chart" id="c_critic"></div><p class="note">批评频率＝每千条消息中「你总是 / 你从来 / 你怎么又」类句式出现次数。「你」字开头的指控是最容易变成争吵的句式。</p></div>
-<div class="card"><h3>逐月明细</h3><table>{{MONTHLY_TABLE}}</table><p class="note">断联月不跳过，显示为 0 或空白——否则最长那段消失，图上会看不出发生过什么。</p></div>
+<div class="card"><h3>逐月明细</h3><table>{{MONTHLY_TABLE}}</table><p class="note">分手期月份不跳过，显示为 0 或空白——否则最长那段消失，图上会看不出发生过什么。</p></div>
 </section>
 
 <!-- ==================== 07 ==================== -->
 <section id="s07"><span class="sec-no">07 · 数据会讲故事</span><h2>数据会讲故事：几个让人愣住的时刻</h2>
 <p class="sub">这一章没有任何新指标，全是已有数据的近镜头回放。它不判断谁对谁错，只把因果链还原出来。</p>
-<div class="card"><h3>最长断联前 30 天 · 逐日回放</h3><div class="chart" id="c_gap30"></div><p class="note">{{NOTE_GAP30}}</p></div>
+<div class="card"><h3>最长分手前 30 天 · 逐日回放</h3><div class="chart" id="c_gap30"></div><p class="note">{{NOTE_GAP30}}</p></div>
 <div class="card"><h3>断裂当天 · 时间轴</h3>{{GAP_TIMELINE}}</div>
 <div class="card"><h3>导火索归类</h3><table>{{TRIGGER_TABLE}}</table><p class="note">口径：对每一段冲突取「第一条冲突消息」，按关键词归入下列类别，无法归类的记入其他。看的是分布，不是单次。</p></div>
-<div class="card"><h3>称谓温度计</h3><div class="chart" id="c_names"></div><p class="note">称谓是最先退潮的东西：话还在说，称呼已经没了——它通常比断联早好几个月。</p></div>
+<div class="card"><h3>称谓温度计</h3><div class="chart" id="c_names"></div><p class="note">称谓是最先退潮的东西：话还在说，称呼已经没了——它通常比分手期早好几个月。</p></div>
 <div class="card"><h3>{{REPLAY_TITLE}}</h3>{{REPLAY_BODY}}</div>
 </section>
 
@@ -250,7 +304,7 @@ footer b{color:var(--muted)}
 <div class="card"><h3>Sternberg 三角</h3><div class="chart-sm" id="c_stern"></div><p class="note">亲密 / 激情 / 承诺三维，均为每千条词典口径，用于双方相对比较，不用于绝对打分。</p></div>
 </div>
 <div class="card"><h3>临界慢化 · 关系是不是在「发抖」</h3><div class="chart" id="c_slow"></div><table>{{SLOW_TABLE}}</table><p class="note">{{SLOW_NOTE}}</p></div>
-<div class="card"><h3>事件研究 · 每次吵架前后发生了什么</h3><div class="chart" id="c_event"></div><table>{{EVENT_TABLE}}</table><p class="note">以每段冲突<b>结束时刻</b>为锚点：「吵架当天」含吵架本身，「吵完第 1 天 / 第 2~3 天」只算吵完之后。基线用<b>有聊天日的日均</b>（全期日历日均会被断联和熄火月拉低，把涨幅夸大好几倍）。同理，任何「72 小时累计 ÷ 单日基线」都是单位错位——72h 累计要和 3 天的基线比。</p></div>
+<div class="card"><h3>事件研究 · 每次吵架前后发生了什么</h3><div class="chart" id="c_event"></div><table>{{EVENT_TABLE}}</table><p class="note">以每段冲突<b>结束时刻</b>为锚点：「吵架当天」含吵架本身，「吵完第 1 天 / 第 2~3 天」只算吵完之后。基线用<b>有聊天日的日均</b>（全期日历日均会被分手期和熄火月拉低，把涨幅夸大好几倍）。同理，任何「72 小时累计 ÷ 单日基线」都是单位错位——72h 累计要和 3 天的基线比。</p></div>
 <div class="card"><h3>话题聚类</h3><div class="chart" id="c_topic"></div><table>{{TOPIC_TABLE}}</table><p class="note"><b>词典近似口径</b>：按关键词把消息归入预设话题簇，非向量化聚类。看的是双方在哪些话题上各说各话。</p></div>
 </section>
 
@@ -276,7 +330,7 @@ footer b{color:var(--muted)}
 <section id="s11"><span class="sec-no">11 · 附录 · 全量数据与延伸维度</span><h2>把余下的证据全部摊开</h2>
 <p class="sub">这一章是「数据附录」：不做新判断，只把所有能算出来的原始对比一次放齐，方便你自己复核、也方便以后回看时对照。</p>
 
-<div class="card"><h3>断联全清单 · 最长的 10 次中断</h3><table>{{GAP_TABLE}}</table><p class="note">{{NOTE_GAP}}</p></div>
+<div class="card"><h3>分手期全清单 · 最长的 10 次中断</h3><table>{{GAP_TABLE}}</table><p class="note">{{NOTE_GAP}}</p></div>
 
 <div class="card"><h3>年度对比 · 每一年的样子</h3><div class="chart" id="c_year"></div><table>{{YEAR_TABLE}}</table><p class="note">{{NOTE_YEAR}}</p></div>
 
@@ -296,7 +350,7 @@ footer b{color:var(--muted)}
 <div class="kpi-row">{{RSP_OVERALL}}</div>
 
 <div class="card"><h3>回复延迟 · 逐月变化</h3><div class="chart" id="c_rsp_delay"></div>
-<p class="note">中位延迟抗极端值，平均延迟截断 48 小时（防止断联期把均值打爆）；夜间线只统计你 20~23 点发出的消息。蓝色虚线为整体中位数参考。</p></div>
+<p class="note">中位延迟抗极端值，平均延迟截断 48 小时（防止分手期把均值打爆）；夜间线只统计你 20~23 点发出的消息。蓝色虚线为整体中位数参考。</p></div>
 
 <div class="card"><h3>对话发起方 · 逐月对比</h3><div class="chart" id="c_rsp_open"></div>
 <p class="note">每次「隔 6 小时以上的新开场」算一次发起。如果蓝色长期压着粉色，说明这段对话主要靠你在维持。</p></div>
@@ -336,11 +390,24 @@ function autoLabel(arr,color){
     formatter:function(p){var v=p.value;if(typeof v!=='number'||!isFinite(v))return '';
       if(few)return ''+v;return (v===mx||v===mn)?''+v:'';}};
 }
+var MOBILE=window.innerWidth<=820;
 function mk(id,opt){var el=document.getElementById(id);if(el&&window.echarts){var c=echarts.getInstanceByDom(el)||echarts.init(el);
   (opt.series||[]).forEach(function(s){
     if((s.type==='bar'||s.type==='line')&&Array.isArray(s.data)&&!s.label){
       s.label=autoLabel(s.data,(s.itemStyle&&s.itemStyle.color)||null);
     }});
+  if(MOBILE){
+    opt.textStyle=Object.assign({fontSize:11},opt.textStyle||{});
+    if(opt.legend) opt.legend.textStyle=Object.assign({fontSize:10},opt.legend.textStyle||{});
+    if(opt.grid) Object.assign(opt.grid,{left:34,right:12,bottom:34});
+    ['xAxis','yAxis'].forEach(function(k){
+      var ax=opt[k];if(!ax)return;
+      (Array.isArray(ax)?ax:[ax]).forEach(function(a){
+        if(a.axisLabel) a.axisLabel=Object.assign({fontSize:9},a.axisLabel);
+        if(a.nameTextStyle) a.nameTextStyle=Object.assign({fontSize:9},a.nameTextStyle);
+      });
+    });
+  }
   c.setOption(opt);}}
 function legend(){return {legend:{textStyle:{color:'#8fa1b4',fontSize:11},top:0}}}
 function grid(t,b){return {grid:{left:48,right:22,top:(t||34),bottom:(b||30),containLabel:true}}}
@@ -379,6 +446,54 @@ mk('c_rsp_re',Object.assign({tooltip:{trigger:'axis'}},legend(),grid(),{xAxis:Ob
 mk('c_rsp_hour',{tooltip:{position:'top',formatter:function(p){return C_MONTHS[p.data[0]]+' · '+p.data[1]+'点 → '+p.value+'条'}},grid:{left:56,right:24,top:12,bottom:64,containLabel:true},xAxis:Object.assign({type:'category',data:C_MONTHS,axisLabel:{color:'#8fa1b4',fontSize:10,rotate:45}},AX),yAxis:Object.assign({type:'category',data:HOURS24},AX),visualMap:{min:0,max:{{RSP_HOUR_MAX}},calculable:true,orient:'horizontal',left:'center',bottom:2,itemHeight:60,textStyle:{color:'#8fa1b4',fontSize:10},inRange:{color:['rgba(91,141,239,.06)','#5b8def','#f06292']}},series:[{type:'heatmap',data:{{J_RSP_HOURH}}}]});
 mk('c_rsp_len',Object.assign({tooltip:{trigger:'axis'}},legend(),grid(34,26),{xAxis:Object.assign({type:'category',data:C_MONTHS,axisLabel:{color:'#8fa1b4',fontSize:10,rotate:45}},AX),yAxis:[Object.assign({type:'value',name:'次数',nameTextStyle:{color:'#5f7285',fontSize:10}},AX),Object.assign({type:'value',name:'%',nameTextStyle:{color:'#ffb648',fontSize:10}},AX)],series:[{name:'你长输出后TA极简回复',type:'bar',data:{{J_RSP_SHORT}},itemStyle:{color:HER_C},barMaxWidth:14},{name:'疑似话题跳转',type:'line',yAxisIndex:1,data:{{J_RSP_TOPIC}},smooth:true,connectNulls:false,symbolSize:3,lineStyle:{color:'#ffb648'},itemStyle:{color:'#ffb648'}},{name:'TA撤回消息数',type:'line',yAxisIndex:1,data:{{J_RSP_RECALL_H}},smooth:true,connectNulls:false,symbolSize:3,lineStyle:{color:'#a78bfa',type:'dashed'},itemStyle:{color:'#a78bfa'}}]}));
 window.addEventListener('resize',function(){document.querySelectorAll('.chart,.chart-sm').forEach(function(el){if(window.echarts&&echarts.getInstanceByDom(el))echarts.getInstanceByDom(el).resize()})});
+(function(){
+  var bar=document.getElementById('tipbar');
+  if(!bar){bar=document.createElement('div');bar.id='tipbar';document.body.appendChild(bar)}
+  function show(t){bar.textContent=t;bar.classList.add('show');clearTimeout(window.__tt);window.__tt=setTimeout(function(){bar.classList.remove('show')},1800)}
+  document.querySelectorAll('table').forEach(function(tb){
+    if(tb.closest('.table-scroll')) return;
+    var w=document.createElement('div');w.className='table-wrap';
+    var tip=document.createElement('div');tip.className='swipe-tip';tip.textContent='← 左右滑动查看完整表格 →';
+    var sc=document.createElement('div');sc.className='table-scroll';
+    tb.parentNode.insertBefore(w,tb);w.appendChild(tip);w.appendChild(sc);sc.appendChild(tb);
+    var nr=tb.querySelectorAll('tbody tr').length;
+    if(nr>14){
+      var det=document.createElement('details');det.className='fold';
+      var sm=document.createElement('summary');sm.textContent='展开完整数据表（'+nr+' 行）';
+      w.insertBefore(det,tip);det.appendChild(sm);det.appendChild(tip);det.appendChild(sc);
+    }
+  });
+  var chips=document.querySelector('.toc-mobile .chips');
+  var links=[];
+  if(chips){
+    var a0=document.createElement('a');a0.href='#top';a0.textContent='摘要';chips.appendChild(a0);links.push(a0);
+  }
+  var secs=[].slice.call(document.querySelectorAll('section[id]'));
+  secs.forEach(function(s){
+    var t=s.querySelector('h2');
+    if(!t) return;
+    var a=document.createElement('a');a.href='#'+s.id;
+    a.textContent=(t.textContent||'').trim().replace(/\s+/g,' ').slice(0,10);
+    if(chips) chips.appendChild(a);
+    links.push(a);
+  });
+  var hero=document.querySelector('.hero-title');if(hero)hero.id='top';
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(en){
+        if(en.isIntersecting){
+          var id=en.target.id;
+          links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+id)});
+        }
+      });
+    },{rootMargin:'-10% 0px -75% 0px'});
+    [hero].concat(secs).forEach(function(el){if(el)io.observe(el)});
+  }
+  document.addEventListener('click',function(e){
+    var c=e.target.closest('[data-tip],.v-col');
+    if(c) show(c.getAttribute('data-tip')||'');
+  });
+})();
 </script>
 </body>
 </html>
