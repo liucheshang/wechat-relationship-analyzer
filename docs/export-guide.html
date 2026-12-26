@@ -32,6 +32,9 @@ th{color:var(--sub);background:#1b2533}
 <h1>聊天记录怎么从电脑里导出来（密钥与解密，全程本机）</h1>
 <p class="lead">分析器只读取导出后的 txt / csv / json，不读取微信数据库、不接触密钥。微信电脑版把记录存在本机加密数据库里，所以第一步要在你的电脑上完成「提取密钥 → 本机解密 → 导出文件」。</p>
 
+<div class="box-quick" style="background:rgba(7,193,96,.09);border:1px solid rgba(7,193,96,.3);border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:14px;color:#cfe8d8">
+<b style="color:#5ee0a0">30 秒最短路径（不想看原理直接照做）：</b>电脑登录微信 → 装好 WorkBuddy 并切到「电脑端本地」模式 → 把本仓库的 <code>小白把这段发给AI.txt</code> 发给 WorkBuddy（改好对方昵称）→ 等它在本机导出并生成报告。想看密钥和校验细节再往下读。
+</div>
 <div class="warn"><b>适用前提：</b>只针对你自己电脑、你自己合法登录的微信账号与你自己合法取得的数据；涉及他人隐私需当事人知情同意，并遵守所在平台服务条款与当地法律。密钥等同于账号密码，<b>任何情况下都不要粘贴到网页、聊天框或在线 AI 里</b>，用完即删。</div>
 
 <h2>一、原理：为什么需要密钥</h2>
@@ -58,7 +61,7 @@ th{color:var(--sub);background:#1b2533}
 
 <h2>四、让 AI 帮你导出：必须切到「电脑端本地」模式</h2>
 <p><b>必须在电脑上进行</b>（手机上权限受限、很难提取）。导出微信聊天记录这一步<b>推荐统一用 WorkBuddy 按提示词执行</b>——WorkBuddy 与微信同属腾讯生态（微信同系），本机处理微信文件更顺手。关键是切到<b>「电脑端本地」模式</b>（能管理本机文件、读写文件夹、执行本机命令），纯网页聊天或只允许上传文件的模式不行。切好后把下面整段发给 WorkBuddy：</p>
-<pre>请切换到电脑端本地模式（能管理本机文件、执行本机命令）。
+<pre id="prompt-box">请切换到电脑端本地模式（能管理本机文件、执行本机命令）。
 我要分析自己电脑上的微信聊天记录，请在本机离线完成导出，严格遵守：
 1. 只读内存，不注入代码、不修改微信安装文件或数据库、不联网；
 2. 定位本机微信数据目录里的加密数据库，从本机已登录的微信进程内存中
@@ -69,7 +72,7 @@ th{color:var(--sub);background:#1b2533}
 4. 导出后立刻删除临时密钥文件，不要把密钥、账号路径或聊天内容写进任何
    上传内容或在线对话；
 5. 导出完成后，读取 liucheshang/wechat-relationship-analyzer 里的
-   chatkit/SKILL.md，在本机跑 quick 档生成 HTML 报告，并告诉我路径与关键结论。</pre>
+   chatkit/SKILL.md，在本机跑 quick 档生成 HTML 报告，并告诉我路径与关键结论。</pre><div style="display:flex;align-items:center;gap:10px;margin-top:12px"><button onclick="copyPrompt(this)" style="background:#07c160;color:#06160d;border:0;border-radius:7px;padding:7px 14px;font-weight:700;cursor:pointer;font-size:13px">一键复制这段提示词</button><span style="font-size:12px;color:#9fb1c4">复制后粘到 WorkBuddy（电脑端本地模式）对话框发送即可，不要把真实密钥粘贴进去</span></div>
 
 <h2>五、导出之后交给分析器</h2>
 <p>导出的字段名不用管，<code>scripts/convert.py</code> 会自动识别；也可以直接把 CSV / JSON / TXT 拖进<a href="https://liucheshang.github.io/wechat-relationship-analyzer/analyzer.html">在线版</a>或 exe。标准纯文本格式：</p>
@@ -87,5 +90,21 @@ th{color:var(--sub);background:#1b2533}
 
 <p style="margin-top:24px;color:var(--sub);font-size:12px">报告中的指标与判词均为统计推断，不是心理诊断或临床建议。TA 是否爱你，你亲眼看到的行为和真实感受，比任何数据都更接近答案。</p>
 </div>
+<script>
+function copyPrompt(btn){
+  var pre = document.getElementById('prompt-box');
+  if(!pre) return;
+  var txt = pre.innerText;
+  function done(){ btn.innerText = '已复制 ✓'; setTimeout(function(){ btn.innerText = '一键复制这段提示词'; }, 2000); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done, function(){ fallbackCopy(txt, done); });
+  } else { fallbackCopy(txt, done); }
+}
+function fallbackCopy(txt, cb){
+  var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); cb(); } catch(e) {}
+  document.body.removeChild(ta);
+}
+</script>
 </body>
 </html>
