@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>微信聊天记录关系分析器</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #0e1318; color: #e9eef4; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; line-height: 1.7; min-height: 100vh; }
+.wrap { max-width: 900px; margin: 0 auto; padding: 60px 24px; }
+.header { text-align: center; margin-bottom: 48px; }
+.header h1 { font-size: 32px; font-weight: 700; margin-bottom: 12px; }
+.header p { color: #8fa1b4; font-size: 15px; }
+.badge { display: inline-block; margin-top: 16px; padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; background: rgba(7,193,96,0.14); color: #07c160; }
+.list { display: grid; gap: 20px; }
+.card { display: block; background: #151d26; border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 28px; text-decoration: none; color: inherit; transition: border-color .2s, transform .2s; }
+.card:hover { border-color: #5b8def; transform: translateY(-2px); }
+.card .tag { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-bottom: 14px; }
+.tag-blue  { background: rgba(91,141,239,0.16);  color: #5b8def; }
+.tag-pink  { background: rgba(240,98,146,0.16);  color: #f06292; }
+.tag-gold  { background: rgba(255,182,72,0.16);  color: #ffb648; }
+.card h2 { font-size: 22px; margin-bottom: 8px; }
+.card .desc { color: #8fa1b4; font-size: 14px; margin-bottom: 16px; }
+.card .metrics { display: flex; gap: 24px; flex-wrap: wrap; }
+.card .metric { font-size: 13px; color: #8fa1b4; }
+.card .metric b { color: #e9eef4; font-size: 16px; display: block; }
+.steps { background: #151d26; border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 24px 28px; margin-top: 20px; }
+.steps h3 { font-size: 17px; margin-bottom: 14px; color: #ffb648; }
+.steps ol { margin-left: 20px; color: #c9d3de; font-size: 14px; }
+.steps li { margin-bottom: 8px; }
+.steps code { background: rgba(255,255,255,.08); padding: 2px 8px; border-radius: 4px; font-size: 13px; color: #a78bfa; }
+.foot { text-align: center; margin-top: 56px; color: #8fa1b4; font-size: 13px; }
+.foot a { color: #a78bfa; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="header">
+<h1>微信聊天记录 · 关系分析器</h1>
+<p>给你和一个人的聊天记录，算出一份带图表的深度报告</p>
+<span class="badge">全部在本地运行 · 聊天记录不上传</span>
+</div>
+
+<div class="list">
+<a class="card" href="analyzer.html">
+<span class="tag tag-blue">在线版</span>
+<h2>直接分析（打开就能用）</h2>
+<p class="desc">上传聊天记录 txt / CSV / JSON，浏览器里当场出报告。超过 1 万条会自动均匀采样 1 万条做快速分析。数据不离开你的电脑。</p>
+</a>
+
+<a class="card" href="demo_report.html">
+<span class="tag tag-pink">示例报告</span>
+<h2>看看报告长什么样</h2>
+<p class="desc">一份用<strong>模拟数据</strong>生成的完整报告（11 章、25 张图），展示分析维度和图表样式。数据不是任何人的真实聊天记录。</p>
+<div class="metrics">
+<div class="metric"><b>19,460</b>总消息数</div>
+<div class="metric"><b>57%</b>TA主动开场</div>
+<div class="metric"><b>2.9 : 1</b>Gottman比率</div>
+<div class="metric"><b>42天</b>最长断联</div>
+</div>
+</a>
+</div>
+
+<div class="steps">
+<h3>要全量、要更深，用本地版</h3>
+<ol>
+<li>下载仓库里的 <code>scripts/analyze.py</code> 和 <code>scripts/report_template.html</code></li>
+<li>如果记录是 CSV / JSON，先跑 <code>python convert.py 导出文件.json 聊天记录.txt</code></li>
+<li>跑 <code>python analyze.py 聊天记录.txt 报告.html</code></li>
+<li>浏览器打开生成的 HTML</li>
+</ol>
+<p style="margin-top:12px;color:#8fa1b4;font-size:13px">纯 Python 标准库，不用装任何依赖，不联网。</p>
+</div>
+
+<div class="foot">
+<p>GitHub 上的导出工具五花八门，字段名不用管，转换脚本会自动认。</p>
+<p style="margin-top:8px">
+<a href="https://github.com/liucheshang/wechat-relationship-analyzer">项目主页 / 源码</a>
+&nbsp;·&nbsp;
+<a href="https://github.com/liucheshang/wechat-relationship-analyzer/blob/main/README.md">使用说明</a>
+</p>
+</div>
+</div>
+</body>
+</html>

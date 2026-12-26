@@ -1,0 +1,11 @@
+# 本项目不需要安装任何第三方依赖。
+#
+# analyze.py / convert.py 全部使用 Python 标准库实现，Python 3.8+ 直接运行：
+#
+#   python scripts/convert.py 导出文件.json 聊天记录.txt
+#   python scripts/analyze.py  聊天记录.txt 报告.html
+#
+# 不需要 pip install，不需要联网，不调用任何大模型，不上传任何数据。
+#
+# 历史说明：曾规划过 jieba 分词 / sentence-transformers / Ollama 三档方案，已全部废弃
+# （用户明确要求：单版本、规则统计、不调大模型、纯标准库）。原因见 prompts/one_click_prompt.md。

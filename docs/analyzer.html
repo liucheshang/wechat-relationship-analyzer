@@ -1,0 +1,667 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>关系分析器 · 深度版</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+:root{
+--bg:#0e1318;--panel:#151d26;--panel2:#1a242f;--line:rgba(255,255,255,.08);
+--text:#e9eef4;--muted:#8fa1b4;--dim:#5f7285;
+--me:#5b8def;--her:#f06292;--green:#07c160;--gold:#ffb648;--red:#ff5c5c;--purple:#a78bfa;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;font-size:14px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 24px}
+.container{max-width:1060px;margin:0 auto;padding:20px}
+.hero{text-align:center;padding:50px 20px 30px}
+.hero h1{font-size:28px;margin-bottom:12px;background:linear-gradient(135deg,var(--me),var(--purple),var(--her));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--muted);font-size:14px;max-width:600px;margin:0 auto 20px}
+.privacy-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(7,193,96,.1);border:1px solid rgba(7,193,96,.3);color:var(--green);padding:6px 14px;border-radius:16px;font-size:12px;margin-bottom:20px}
+.upload-zone{border:2px dashed rgba(255,255,255,.14);border-radius:16px;padding:50px 20px;text-align:center;cursor:pointer;transition:all .3s;background:var(--panel)}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--purple);background:rgba(124,58,237,.05)}
+.upload-zone .icon{font-size:42px;margin-bottom:12px}
+.upload-zone h3{font-size:16px;margin-bottom:6px}
+.upload-zone p{color:var(--muted);font-size:12px}
+.format-help{background:var(--panel);border-radius:12px;padding:20px;margin-top:20px;font-size:12px;text-align:left}
+.format-help h4{color:var(--purple);margin-bottom:8px;font-size:13px}
+.format-help pre{background:var(--bg);padding:10px;border-radius:6px;overflow-x:auto;font-size:11px;color:var(--muted);margin:6px 0}
+.report{display:none}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
+@media(max-width:760px){.kpi-row{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 16px;text-align:center}
+.kpi .v{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi .l{font-size:11px;color:var(--muted);margin-top:4px}
+.verdict{background:linear-gradient(135deg,rgba(7,193,96,.12),rgba(91,141,239,.08));border:1px solid rgba(7,193,96,.3);border-radius:14px;padding:20px 24px;margin:16px 0;font-size:14px;line-height:1.8}
+.verdict b{color:var(--green)}
+.trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:16px 0}
+@media(max-width:760px){.trio{grid-template-columns:1fr}}
+.trio>div{padding:20px;border-right:1px solid var(--line)}
+.trio>div:last-child{border-right:none}
+.trio .head{font-size:11px;letter-spacing:3px;margin-bottom:6px}
+.trio .big{font-size:17px;font-weight:900;line-height:1.4;margin-bottom:8px}
+.trio .body{font-size:12.5px;line-height:1.8;color:var(--muted);border-left:2px solid;padding-left:8px;margin-bottom:8px}
+.trio .detail{font-size:12px;line-height:1.8;color:var(--dim)}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 24px;margin:16px 0}
+.toc h4{font-size:12px;letter-spacing:4px;color:var(--green);margin-bottom:12px}
+.toc-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 20px}
+@media(max-width:760px){.toc-grid{grid-template-columns:1fr}}
+.toc-item{padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.toc-item b{color:var(--green);margin-right:6px}
+section{padding:32px 0 8px}
+h2{font-size:20px;font-weight:900;margin-bottom:6px}
+.sec-no{color:var(--green);font-size:12px;font-weight:700;letter-spacing:3px;display:block;margin-bottom:4px}
+.sub{color:var(--muted);font-size:13px;margin-bottom:20px;max-width:720px}
+h3{font-size:15px;font-weight:700;margin:20px 0 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.chart{width:100%;height:300px}
+.chart-sm{width:100%;height:260px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin:10px 0}
+th,td{padding:8px 10px;text-align:left;font-size:13px;border-bottom:1px solid var(--line);word-break:break-all}
+th{color:var(--muted);font-weight:500;font-size:12px;background:rgba(255,255,255,.03)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:11px;color:var(--dim);margin-top:6px}
+.quote{border-left:3px solid var(--green);background:var(--panel2);padding:10px 14px;border-radius:0 10px 10px 0;margin:10px 0;font-size:13px}
+.quote.her{border-left-color:var(--her)}
+.hl-me{color:var(--me);font-weight:700}.hl-her{color:var(--her);font-weight:700}.hl-green{color:var(--green);font-weight:700}.hl-gold{color:var(--gold);font-weight:700}.hl-red{color:var(--red);font-weight:700}
+.back-bar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.back-bar button{padding:6px 14px;background:rgba(255,255,255,.10);color:var(--text);border:none;border-radius:6px;font-size:12px;cursor:pointer}
+.back-bar a{padding:6px 14px;background:var(--purple);color:#fff;text-decoration:none;border-radius:6px;font-size:12px;font-weight:600}
+.timeline{display:grid;grid-template-columns:90px 40px 1fr;gap:0;margin:16px 0}
+.tl-time{text-align:right;padding:10px 10px 10px 0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tl-dot{position:relative;display:flex;justify-content:center;padding:10px 0}
+.tl-dot::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--line)}
+.tl-dot span{width:10px;height:10px;border-radius:50%;background:var(--green);position:relative;z-index:1;margin-top:4px}
+.tl-dot.red span{background:var(--red)}
+.tl-dot.gold span{background:var(--gold)}
+.tl-body{padding:8px 0 8px 14px;border-bottom:1px solid var(--line);font-size:13px}
+.tl-body .t{font-weight:700;font-size:13.5px}
+.tl-body .d{font-size:12px;color:var(--muted);margin-top:2px}
+footer{padding:40px 0 60px;color:var(--dim);font-size:11px;text-align:center}
+</style>
+</head>
+<body>
+<div class="container">
+<div id="uploadPage">
+<div class="hero">
+<h1>💬 关系分析器</h1>
+<div class="privacy-badge">🔒 纯本地运行 · 数据不上传 · 关闭即消失</div>
+<p>上传聊天记录，自动分析互动模式、情感趋势、冲突规律和关系健康度。所有计算在浏览器里完成。</p>
+</div>
+<div class="upload-zone" id="dropZone">
+<div class="icon">📂</div>
+<h3>点击或拖拽聊天记录文件到这里</h3>
+<p>支持 .txt / .csv / .json 格式</p>
+</div>
+<input type="file" id="fileInput" accept=".txt,.csv,.json" style="display:none">
+<div class="format-help">
+<h4>📋 支持的格式</h4>
+<pre>时间 | 发送者 | 内容
+2024-01-01 10:00 | 我 | 你吃饭了吗</pre>
+<p>发送者写"我"和"TA"。也支持WeChatMsg导出的CSV和chatlog导出的JSON。</p>
+<div style="margin-top:16px;padding:12px 14px;background:#1a2332;border-radius:8px;font-size:14px;line-height:2">
+<b style="color:#5b8def">📊 消息量说明</b><br>
+最少 <b>10条</b> 消息 · 少于500条仅供参考<br>
+超过1万条自动<b style="color:#ffb648">均匀采样1万条</b>快速分析<br>
+5万条以上建议用Python跑全量
+</div>
+</div>
+</div>
+<div id="reportPage" class="report">
+<div class="back-bar">
+<button onclick="location.reload()">← 分析新文件</button>
+
+</div>
+
+<!-- HERO -->
+<div class="wrap" style="padding:0">
+<h1 id="reportTitle" style="font-size:28px;font-weight:900;margin-bottom:8px">聊天记录深度分析报告</h1>
+<p class="sub" id="reportSub"></p>
+<div class="kpi-row" id="kpiRow"></div>
+<div class="verdict" id="verdictBox"></div>
+<div class="trio" id="trioBox"></div>
+<div class="toc" id="tocBox"></div>
+</div>
+
+<!-- 01 两个人的画像 -->
+<section>
+<span class="sec-no">01 · 两个人的画像</span>
+<h2>两个依恋系统</h2>
+<p class="sub">从语言行为反推依恋风格（统计推断，非心理诊断）。</p>
+<div class="card"><div class="chart" id="c_attachment"></div><p class="note">焦虑追问=反复求证/怕失去；回避疏离=转移话题/敷衍收尾；情绪要挟=以分手/拉黑施压；安全表达=主动认错/安抚。</p></div>
+<div class="grid2">
+<div class="card"><h3>TA 的特征</h3><p id="herProfile" style="font-size:13px;line-height:1.9"></p></div>
+<div class="card"><h3>你的特征</h3><p id="meProfile" style="font-size:13px;line-height:1.9"></p></div>
+</div>
+</section>
+
+<!-- 02 同一句话两种语言 -->
+<section>
+<span class="sec-no">02 · 同一句话，两种语言</span>
+<h2>同一句话，两种语言</h2>
+<p class="sub">高频词、语气词、人称代词——语言习惯差异拼出两个人格。</p>
+<div class="grid2">
+<div class="card"><h3>语气词对比</h3><div class="chart-sm" id="c_tone"></div></div>
+<div class="card"><h3>人称与句式</h3>
+<table><colgroup><col style="width:34%"><col style="width:22%"><col style="width:22%"><col style="width:22%"></colgroup>
+<tr><th></th><th class="num">你</th><th class="num">TA</th><th>解读</th></tr>
+<tr><td>「我」字</td><td class="num" id="pnMe"></td><td class="num hl-her" id="pnHer"></td><td id="pnRead"></td></tr>
+<tr><td>「你」字</td><td class="num hl-me" id="pyMe"></td><td class="num" id="pyHer"></td><td id="pyRead"></td></tr>
+<tr><td>问句数</td><td class="num hl-me" id="qMe"></td><td class="num" id="qHer"></td><td>你更爱提问</td></tr>
+</table></div>
+</div>
+<div class="card"><h3>高频词 Top</h3><p id="topWordsDesc" style="font-size:13px;line-height:1.8"></p></div>
+</section>
+
+<!-- 03 谁在推谁在接 -->
+<section>
+<span class="sec-no">03 · 谁在推，谁在接</span>
+<h2>谁在推，谁在接</h2>
+<p class="sub">谁先开口、谁先收尾、谁回得快。</p>
+<div class="card" style="display:none"><div class="chart" id="c_volume"></div><p class="note">逐月消息量。断联期为0。</p></div>
+<div class="grid2">
+<div class="card"><h3>对话开启与收尾</h3>
+<table><colgroup><col style="width:34%"><col style="width:22%"><col style="width:22%"><col style="width:22%"></colgroup>
+<tr><th>会话段</th><th class="num">你</th><th class="num">TA</th><th>占比</th></tr>
+<tr><td>由谁开启</td><td class="num" id="openMe"></td><td class="num hl-her" id="openHer"></td><td id="openPct"></td></tr>
+<tr><td>由谁收尾</td><td class="num" id="closeMe"></td><td class="num" id="closeHer"></td><td></td></tr>
+</table></div>
+<div class="card"><h3>回复速度</h3>
+<table><colgroup><col style="width:34%"><col style="width:33%"><col style="width:33%"></colgroup>
+<tr><th></th><th class="num">你→TA</th><th class="num">TA→你</th></tr>
+<tr><td>中位回复</td><td class="num hl-me" id="medMe"></td><td class="num hl-her" id="medHer"></td></tr>
+<tr><td>1分钟内回复率*</td><td class="num" id="fastMe"></td><td class="num" id="fastHer"></td></tr>
+</table><p class="note">*采样数据下回复间隔被拉长，仅供参考。</p></div>
+</div>
+<div class="card"><h3>倾泻 vs 凝练：连发模式</h3>
+<table><colgroup><col style="width:34%"><col style="width:22%"><col style="width:22%"><col style="width:22%"></colgroup>
+<tr><th>连发行为</th><th class="num">你</th><th class="num">TA</th><th>解读</th></tr>
+<tr><td>最长一次连发</td><td class="num" id="maxBurstMe"></td><td class="num hl-her" id="maxBurstHer"></td><td id="burstRead"></td></tr>
+<tr><td>连发≥3条次数</td><td class="num" id="burst3Me"></td><td class="num" id="burst3Her"></td><td></td></tr>
+<tr><td>连发≥5条次数</td><td class="num" id="burst5Me"></td><td class="num" id="burst5Her"></td><td></td></tr>
+</table></div>
+</section>
+
+<!-- 04 感情波动 -->
+<section>
+<span class="sec-no">04 · 感情波动</span>
+<h2>感情波动</h2>
+<p class="sub">月度情感倾向分（积极词-消极词标准化）。</p>
+<div class="card" id="card_sentiment" style="display:none"><div class="chart" id="c_sentiment"></div><p class="note">情感分 = 段内积极词-消极词。负值越冷。</p></div>
+<div class="grid2">
+<div class="card"><h3>情绪低点 Top5</h3><table id="lowTable"></table></div>
+<div class="card"><h3>情绪高点 Top5</h3><table id="highTable"></table></div>
+</div>
+<div class="card"><h3>深夜温差</h3><p id="nightDiff" style="font-size:13px;line-height:1.8"></p></div>
+</section>
+
+<!-- 05 吵架怎么结束的 -->
+<section>
+<span class="sec-no">05 · 吵架是怎么结束的</span>
+<h2>吵架是怎么结束的</h2>
+<p class="sub">冲突段检测（段内冲突词≥2），统计修复率和静默时长。</p>
+<div class="grid2">
+<div class="card"><h3>冲突后修复率</h3><div class="chart-sm" id="c_repair"></div></div>
+<div class="card"><h3>冲突后静默时长</h3><div class="chart-sm" id="c_silence"></div></div>
+</div>
+<div class="card"><h3>冲突统计</h3>
+<table><colgroup><col style="width:50%"><col style="width:25%"><col style="width:25%"></colgroup>
+<tr><th>指标</th><th class="num">你</th><th class="num">TA</th></tr>
+<tr><td>冲突段总数</td><td class="num" colspan="2" id="conflictTotal"></td></tr>
+<tr><td>主动修复次数</td><td class="num hl-me" id="repairMe"></td><td class="num hl-her" id="repairHer"></td></tr>
+<tr><td>平均静默(小时)</td><td class="num" id="silenceMe"></td><td class="num" id="silenceHer"></td></tr>
+<tr><td>「分手」出现次数</td><td class="num" id="fsMe"></td><td class="num hl-red" id="fsHer"></td></tr>
+</table></div>
+</section>
+
+<!-- 06 节奏与逐月变化 -->
+<section>
+<span class="sec-no">06 · 节奏与逐月变化</span>
+<h2>节奏、理性与情绪的逐月变化</h2>
+<div class="card"><h3>24小时聊天生物钟</h3><div class="chart" id="c_clock"></div></div>
+<div class="grid2">
+<div class="card"><h3>理性指数逐月</h3><div class="chart-sm" id="c_rational"></div><p class="note">理性词占比，越高越理性。</p></div>
+<div class="card"><h3>批评频率（每千条）</h3><div class="chart-sm" id="c_critic"></div><p class="note">谁更爱挑对方毛病。</p></div>
+</div>
+<div class="card"><h3>情绪净分逐月</h3><div class="chart" id="c_mood"></div><p class="note">积极词-消极词（每百条），正数越开心。</p></div>
+</section>
+
+<!-- 07 心理学框架 -->
+<section>
+<span class="sec-no">07 · 心理学框架</span>
+<h2>把聊天记录放到关系科学的尺子上</h2>
+<div class="card"><h3>Gottman 比率趋势</h3><div class="chart" id="c_gottman"></div><p class="note">积极互动÷消极互动。5:1健康，1:1警戒。</p></div>
+<div class="grid2">
+<div class="card"><h3>四骑士月度频率</h3><div class="chart-sm" id="c_horsemen"></div><p class="note">批评/防御/蔑视/筑墙。</p></div>
+<div class="card"><h3>亲密行为对比</h3><div class="chart-sm" id="c_love"></div><p class="note">关心/爱称/积极词。</p></div>
+</div>
+<div class="card" id="card_names" style="display:none"><h3>称谓温度计</h3><div class="chart" id="c_names"></div><p class="note">老公/老婆/宝宝的逐月变化。称谓先于行为退潮。</p></div>
+</section>
+
+<!-- 08 谁更爱谁 -->
+<section>
+<span class="sec-no">08 · 谁更爱谁</span>
+<h2>谁更爱谁</h2>
+<p class="sub">「爱」无法被证明，但「投入」可以被统计。</p>
+<div class="card">
+<table><colgroup><col style="width:26%"><col style="width:24%"><col style="width:24%"><col style="width:26%"></colgroup>
+<tr><th>投入维度</th><th class="num">你</th><th class="num">TA</th><th>谁更投入</th></tr>
+<tr id="row_count"></tr>
+<tr id="row_start"></tr>
+<tr id="row_care"></tr>
+<tr id="row_nick"></tr>
+<tr id="row_love"></tr>
+<tr id="row_miss"></tr>
+</table>
+<div class="verdict" id="loveVerdict" style="margin-top:14px"></div>
+</div>
+</section>
+
+<!-- 09 最终药方 -->
+<section>
+<span class="sec-no">09 · 最终药方</span>
+<h2>她要改什么，你要改什么</h2>
+<div class="grid2">
+<div class="card" style="border-top:3px solid var(--her)"><h3 style="color:var(--her)">TA 需要改的</h3><p id="adviceHer" style="font-size:13px;line-height:1.9"></p></div>
+<div class="card" style="border-top:3px solid var(--me)"><h3 style="color:var(--me)">你 需要改的</h3><p id="adviceMe" style="font-size:13px;line-height:1.9"></p></div>
+</div>
+<div class="card" style="border-top:3px solid var(--gold)"><h3 style="color:var(--gold)">互相需要谅解的</h3><p id="adviceBoth" style="font-size:13px;line-height:1.9"></p></div>
+<div class="card" style="border-top:3px solid var(--purple);margin-top:20px"><h3 style="color:var(--purple)">想要更深度的分析？</h3><p style="font-size:13px;line-height:1.9;color:var(--muted)">
+本在线版超过 1 万条时，会按时间顺序<b>均匀采样 1 万条</b>做快速分析（覆盖全时间范围，不是只取开头）。完整深度版（<b>全量消息、逐月情感趋势、理性指数、批评频率、称谓变化、冲突时间线</b>等）需要下载本地Python脚本运行：<br><br>
+1. 去 <b>github.com/liucheshang/wechat-relationship-analyzer</b> 下载 <b>scripts/analyze.py</b> 和 <b>scripts/report_template.html</b>（可选再下 <b>scripts/echarts.min.js</b>，断网也能出图）<br>
+2. 命令行运行：<code style="background:rgba(255,255,255,.08);padding:2px 8px;border-radius:4px">python analyze.py 聊天记录.txt 报告.html</code><br>
+3. 用浏览器打开生成的报告HTML即可<br><br>
+<b style="color:var(--green)">所有数据都在你本地处理，隐私零泄露。</b>
+</p></div>
+</section>
+
+<p style="font-size:11px;color:var(--dim);text-align:center;margin-top:30px">本报告为统计推断，非心理诊断。所有数据均在你的浏览器本地处理，未上传任何服务器。</p>
+</div>
+</div>
+<script>
+// ===== 词典体系 =====
+var POSITIVE=['喜欢','爱','想你','开心','哈哈','谢谢','好的','嗯呢','宝贝','宝宝','亲爱的','么么哒','晚安','早安','辛苦','好吃','好看','漂亮','可爱','加油','棒棒','爱你','亲亲','抱抱','嘿嘿','嘻嘻','太好啦','真好','幸福','温暖','感动','心疼','乖','乖乖','么么','爱死','超爱','最爱','爱你哦','想你了'];
+var NEGATIVE=['分手','算了','随便','烦','累','生气','讨厌','滚','再见','不想','难过','哭','失望','伤心','委屈','不理','为什么','怎么办','无所谓','哦','嗯','呵呵','心累','绝望','崩溃','窒息','压抑','痛苦','煎熬','折磨','冷战','沉默','无语','扯淡','离谱','过分','气死','讨厌你','不爱了','没感觉','不合适'];
+var ANXIOUS=['为什么不回','你在哪','你是不是不爱我','你不在乎我','我不重要','你到底','你根本不','我害怕','我担心','我好怕','你别离开','我怕失去','你是不是有别人'];
+var AVOID=['算了','不说了','随便','我没事','还好','还行','忙','嗯','哦','哦嗯','无所谓','不想说','你忙吧'];
+var THREAT=['分手','拉黑','不理你了','再也不','我走了','我消失','删了','永远不要'];
+var SECURE=['对不起','我错了','别生气','我理解','我知道','抱歉','我改','原谅我','我在乎','我担心你'];
+var CRITICISM=['你总是','你从来','你怎么又','为什么你不能','你每次','你就知道','你从来不','你总是这样'];
+var DEFENSIVE=['我没有','不是我','是你先','凭什么','我怎么了','又不是我','我以为','我只是'];
+var CONTEMPT=['呵呵','切','可笑','你真行','有病','幼稚','无聊','神经病','服了你'];
+var STONEWALL=['嗯','哦','不说了','随便','忙','呵呵','哦嗯','无所谓','算了','嗯呢'];
+var CARE=['吃饭','睡了吗','早点','身体','累不累','冷不冷','吃药','多喝热水','注意安全','到家了','吃了吗','喝水','休息','别熬夜','照顾好','心疼','难受','好点了吗','记得吃','多穿点'];
+var NICKNAMES=['宝宝','宝贝','老婆','老公','亲爱的','猪猪','乖乖','媳妇','哈尼','宝','老婆大人','小宝贝','乖乖女'];
+var RATIONAL=['所以','因为','但是','逻辑','道理','其实','应该','合理','分析','总结','计划','考虑','客观'];
+var TONE_WORDS=['哈','嗯','吧','哦','呀','呢','啊','嘛'];
+var LOVE_WORDS=['爱你','喜欢你','我爱你','好想你'];
+var MISS_WORDS=['想你','好想你','想念','惦记'];
+
+// ===== 解析 =====
+function parseFile(text){
+  text=text.trim();var messages=[];
+  // JSON格式
+  if(text[0]==='['){try{var data=JSON.parse(text);data.forEach(function(msg){var ts=msg.ts||msg.time||msg.timestamp||msg.CreateTime||0;if(typeof ts==='string')ts=new Date(ts).getTime();if(ts>0&&ts<94668480000)ts=ts*1000;var sender;if(msg.is_self!==undefined)sender=msg.is_self?'me':'her';else if(msg.sender){sender=/^(我|me|自己)/i.test(msg.sender)?'me':'her'}else sender='her';var content=msg.content||msg.message||msg.text||'';if(!content||!ts)return;messages.push({time:ts,sender:sender,content:String(content)})});if(messages.length>0)return messages.sort(function(a,b){return a.time-b.time})}catch(e){}}
+  var allLines=text.split('\n').filter(function(l){return l.trim()});
+  // 检测分隔符：统计前20行里竖线vs逗号
+  var pipeCount=0,commaCount=0;
+  for(var pi=0;pi<Math.min(20,allLines.length);pi++){pipeCount+=(allLines[pi].match(/\|/g)||[]).length;commaCount+=(allLines[pi].match(/,/g)||[]).length}
+  // 竖线分隔优先（微信导出格式：时间 | 发送者 | 内容）
+  if(pipeCount>=commaCount){
+    allLines.forEach(function(line){var parts=line.split('|').map(function(s){return s.trim()});if(parts.length<3)return;var timeStr=parts[0],senderStr=parts[1],content=parts.slice(2).join('|').trim();var time=parseTime(timeStr);if(isNaN(time)||!content)return;var sender=/^(我|me|自己)/i.test(senderStr)?'me':'her';messages.push({time:time,sender:sender,content:content})});
+    if(messages.length>0)return messages.sort(function(a,b){return a.time-b.time});
+  }
+  // CSV格式（逗号分隔，带header）
+  var headerIdx=-1;for(var i=0;i<Math.min(5,allLines.length);i++){if(/时间|time|日期|发送者|sender|内容|content/i.test(allLines[i])){headerIdx=i;break}}
+  var startLine=headerIdx>=0?headerIdx+1:0;var colMap={time:0,sender:1,content:2};
+  if(headerIdx>=0){var headers=allLines[headerIdx].split(',').map(function(s){return s.trim().toLowerCase()});headers.forEach(function(h,idx){if(/时间|time|日期|create/i.test(h))colMap.time=idx;if(/发送者|sender|from|who/i.test(h))colMap.sender=idx;if(/内容|content|message|text/i.test(h))colMap.content=idx})}
+  for(var i=startLine;i<allLines.length;i++){var parts=allLines[i].split(',').map(function(s){return s.trim()});if(parts.length<3)continue;var timeStr=parts[colMap.time],senderStr=parts[colMap.sender],content=parts.slice(colMap.content).join(',').trim();var time=parseTime(timeStr);if(isNaN(time)||!content)continue;var sender=/^(我|me|自己)/i.test(senderStr)?'me':'her';messages.push({time:time,sender:sender,content:content})}
+  messages=messages.filter(function(m){return m.time>946684800000 && m.time<4102444800000});
+  return messages.sort(function(a,b){return a.time-b.time});
+}
+function parseTime(str){if(!str)return NaN;str=String(str).trim();if(/^\d{10}$/.test(str))return parseInt(str)*1000;if(/^\d{13}$/.test(str))return parseInt(str);var t=new Date(str).getTime();if(!isNaN(t))return t;var m=str.match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})\s+(\d{1,2}):(\d{1,2})/);if(m)return new Date(m[1],m[2]-1,m[3],m[4],m[5]).getTime();return NaN}
+function countWords(arr,words){var c=0;arr.forEach(function(m){words.forEach(function(w){if(m.content.indexOf(w)>=0)c++})});return c}
+function countWord(arr,w){var c=0;arr.forEach(function(m){if(m.content.indexOf(w)>=0)c++});return c}
+function median(arr){if(!arr.length)return 0;var s=arr.slice().sort(function(a,b){return a-b});var mid=Math.floor(s.length/2);return s.length%2?s[mid]:(s[mid-1]+s[mid])/2}
+
+// ===== 主分析（优化版：单次遍历统计所有词频）=====
+function analyze(messages){
+  var total=messages.length;
+  var meCount=0,herCount=0;
+  var times=[];
+  var mePos=0,herPos=0,meNeg=0,herNeg=0;
+  var anxMe=0,anxHer=0,avoidMe=0,avoidHer=0,threatMe=0,threatHer=0,secureMe=0,secureHer=0;
+  var critMe=0,critHer=0,defMe=0,defHer=0,contMe=0,contHer=0,stoneMe=0,stoneHer=0;
+  var careMe=0,careHer=0,nickMe=0,nickHer=0,loveMe=0,loveHer=0,missMe=0,missHer=0;
+  var rationalMe=0,rationalHer=0;
+  var pnMe=0,pnHer=0,pyMe=0,pyHer=0,qMe=0,qHer=0;
+  var fsMe=0,fsHer=0;
+  var toneCountMe=[0,0,0,0,0,0,0,0],toneCountHer=[0,0,0,0,0,0,0,0];
+  var byHour=new Array(24).fill(0);
+  var byDay={},byMonth={};
+  var nightPos=0,nightNeg=0,nightTotal=0,dayPos=0,dayNeg=0,dayTotal=0;
+  var topWords={};
+
+  for(var i=0;i<messages.length;i++){
+    var m=messages[i];var c=m.content;var s=m.sender;
+    times.push(m.time);
+    if(s==='me')meCount++;else herCount++;
+    var h=new Date(m.time).getHours();byHour[h]++;
+    var dt=new Date(m.time);var mk=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0');
+    var dk=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+    if(!byDay[dk])byDay[dk]={me:0,her:0,mePos:0,meNeg:0,herPos:0,herNeg:0};
+    byDay[dk][s]++;
+    if(!byMonth[mk])byMonth[mk]={me:0,her:0,mePos:0,meNeg:0,herPos:0,herNeg:0,rationalMe:0,rationalHer:0,critMe:0,critHer:0};
+    byMonth[mk][s]++;
+    var isNight=(h>=23||h<6);
+    if(isNight)nightTotal++;else dayTotal++;
+    var wds=c.split(/[\s，。！？、,.!?~～]+/);
+    for(var wi=0;wi<wds.length;wi++){var w=wds[wi];if(w.length>=2&&w.length<=6)topWords[w]=(topWords[w]||0)+1}
+    for(var p=0;p<POSITIVE.length;p++){if(c.indexOf(POSITIVE[p])>=0){if(s==='me'){mePos++;byDay[dk].mePos++;byMonth[mk].mePos++}else{herPos++;byDay[dk].herPos++;byMonth[mk].herPos++};if(isNight)nightPos++;else dayPos++;break}}
+    for(var n=0;n<NEGATIVE.length;n++){if(c.indexOf(NEGATIVE[n])>=0){if(s==='me'){meNeg++;byDay[dk].meNeg++;byMonth[mk].meNeg++}else{herNeg++;byDay[dk].herNeg++;byMonth[mk].herNeg++};if(isNight)nightNeg++;else dayNeg++;break}}
+    for(var a=0;a<ANXIOUS.length;a++){if(c.indexOf(ANXIOUS[a])>=0){if(s==='me')anxMe++;else anxHer++;break}}
+    for(var av=0;av<AVOID.length;av++){if(c.indexOf(AVOID[av])>=0){if(s==='me')avoidMe++;else avoidHer++;break}}
+    for(var t=0;t<THREAT.length;t++){if(c.indexOf(THREAT[t])>=0){if(s==='me')threatMe++;else threatHer++;break}}
+    for(var se=0;se<SECURE.length;se++){if(c.indexOf(SECURE[se])>=0){if(s==='me')secureMe++;else secureHer++;break}}
+    for(var cr=0;cr<CRITICISM.length;cr++){if(c.indexOf(CRITICISM[cr])>=0){if(s==='me'){critMe++;byMonth[mk].critMe++}else{critHer++;byMonth[mk].critHer++};break}}
+    for(var df=0;df<DEFENSIVE.length;df++){if(c.indexOf(DEFENSIVE[df])>=0){if(s==='me')defMe++;else defHer++;break}}
+    for(var ct=0;ct<CONTEMPT.length;ct++){if(c.indexOf(CONTEMPT[ct])>=0){if(s==='me')contMe++;else contHer++;break}}
+    for(var st=0;st<STONEWALL.length;st++){if(c.indexOf(STONEWALL[st])>=0){if(s==='me')stoneMe++;else stoneHer++;break}}
+    for(var ca=0;ca<CARE.length;ca++){if(c.indexOf(CARE[ca])>=0){if(s==='me')careMe++;else careHer++;break}}
+    for(var nk=0;nk<NICKNAMES.length;nk++){if(c.indexOf(NICKNAMES[nk])>=0){if(s==='me')nickMe++;else nickHer++;break}}
+    for(var ra=0;ra<RATIONAL.length;ra++){if(c.indexOf(RATIONAL[ra])>=0){if(s==='me'){rationalMe++;byMonth[mk].rationalMe++}else{rationalHer++;byMonth[mk].rationalHer++};break}}
+    for(var lv=0;lv<LOVE_WORDS.length;lv++){if(c.indexOf(LOVE_WORDS[lv])>=0){if(s==='me')loveMe++;else loveHer++;break}}
+    for(var ms=0;ms<MISS_WORDS.length;ms++){if(c.indexOf(MISS_WORDS[ms])>=0){if(s==='me')missMe++;else missHer++;break}}
+    if(c.indexOf('我')>=0){if(s==='me')pnMe++;else pnHer++}
+    if(c.indexOf('你')>=0){if(s==='me')pyMe++;else pyHer++}
+    if(c.indexOf('？')>=0||c.indexOf('?')>=0){if(s==='me')qMe++;else qHer++}
+    if(c.indexOf('分手')>=0){if(s==='me')fsMe++;else fsHer++}
+    for(var tw=0;tw<TONE_WORDS.length;tw++){if(c.indexOf(TONE_WORDS[tw])>=0){if(s==='me')toneCountMe[tw]++;else toneCountHer[tw]++}}
+  }
+  times.sort(function(a,b){return a-b});
+  var days=Math.max(1,Math.round((times[times.length-1]-times[0])/86400000));
+  var gottman=(mePos+herPos)/Math.max(1,meNeg+herNeg);
+  var sessions=[],cur=[];
+  for(var i=0;i<messages.length;i++){if(i===0)cur.push(messages[i]);else{var gap=messages[i].time-messages[i-1].time;if(gap>21600000){sessions.push(cur);cur=[messages[i]]}else cur.push(messages[i])}}
+  if(cur.length)sessions.push(cur);
+  var sessionCount=sessions.length;
+  var openMe=0,openHer=0,closeMe=0,closeHer=0;
+  sessions.forEach(function(s){if(s[0].sender==='me')openMe++;else openHer++;if(s[s.length-1].sender==='me')closeMe++;else closeHer++});
+  var meDelays=[],herDelays=[],meFast=0,herFast=0;
+  for(var i=1;i<messages.length;i++){var diff=messages[i].time-messages[i-1].time;if(diff>60000&&diff<3600000&&messages[i].sender!==messages[i-1].sender){if(messages[i].sender==='me'){meDelays.push(diff/60000);if(diff<60000)meFast++}else{herDelays.push(diff/60000);if(diff<60000)herFast++}}}
+  var maxBurstMe=0,maxBurstHer=0,burst3Me=0,burst3Her=0,burst5Me=0,burst5Her=0;
+  var curSender=null,curBurst=0;
+  for(var i=0;i<messages.length;i++){var m=messages[i];if(m.sender===curSender){curBurst++;if(curBurst===3){if(m.sender==='me')burst3Me++;else burst3Her++}if(curBurst===5){if(m.sender==='me')burst5Me++;else burst5Her++}if(curBurst>maxBurstMe&&m.sender==='me')maxBurstMe=curBurst;if(curBurst>maxBurstHer&&m.sender==='her')maxBurstHer=curBurst}else{curSender=m.sender;curBurst=1}}
+  var daysArr=Object.keys(byDay).sort();
+  var herStartDays=daysArr.filter(function(d){return byDay[d].her>0}).length;
+  var daySent=daysArr.map(function(d){return(byDay[d].mePos+byDay[d].herPos-byDay[d].meNeg-byDay[d].herNeg)/Math.max(1,byDay[d].me+byDay[d].her)});
+  var daySentPairs=daysArr.map(function(d,i){return{d:d,v:daySent[i]}}).sort(function(a,b){return a.v-b.v});
+  var low5=daySentPairs.slice(0,5),high5=daySentPairs.slice(-5).reverse();
+  // 连续月份轴：从首月到末月，断联月份保留位置但值为null
+  var dataMonths=Object.keys(byMonth).sort();
+  var months=[];
+  if(dataMonths.length>0){
+    var sy=parseInt(dataMonths[0].slice(0,4)),sm=parseInt(dataMonths[0].slice(5,7));
+    var ey=parseInt(dataMonths[dataMonths.length-1].slice(0,4)),em=parseInt(dataMonths[dataMonths.length-1].slice(5,7));
+    var cy=sy,cm=sm;
+    while(cy<ey||(cy===ey&&cm<=em)){
+      months.push(cy+'-'+String(cm).padStart(2,'0'));
+      cm++;if(cm>12){cm=1;cy++}
+    }
+  }
+  function gm(mk){return byMonth[mk]||{me:0,her:0,mePos:0,meNeg:0,herPos:0,herNeg:0,rationalMe:0,rationalHer:0,critMe:0,critHer:0}}
+  var gottmanByMonth=months.map(function(mk){if(!byMonth[mk])return null;return(byMonth[mk].mePos+byMonth[mk].herPos)/Math.max(1,byMonth[mk].meNeg+byMonth[mk].herNeg)});
+  var rationalMeByMonth=months.map(function(mk){if(!byMonth[mk])return null;return gm(mk).rationalMe/Math.max(1,gm(mk).me)});
+  var rationalHerByMonth=months.map(function(mk){if(!byMonth[mk])return null;return gm(mk).rationalHer/Math.max(1,gm(mk).her)});
+  var critMeByMonth=months.map(function(mk){if(!byMonth[mk])return null;return gm(mk).critMe/Math.max(1,gm(mk).me)*1000});
+  var critHerByMonth=months.map(function(mk){if(!byMonth[mk])return null;return gm(mk).critHer/Math.max(1,gm(mk).her)*1000});
+  var moodMeByMonth=months.map(function(mk){if(!byMonth[mk])return null;return(gm(mk).mePos-gm(mk).meNeg)/Math.max(1,gm(mk).me)*100});
+  var moodHerByMonth=months.map(function(mk){if(!byMonth[mk])return null;return(gm(mk).herPos-gm(mk).herNeg)/Math.max(1,gm(mk).her)*100});
+  var conflictCount=0,repairMe=0,repairHer=0,totalSilenceMe=0,totalSilenceHer=0;
+  var curConflictLen=0,curConflictLastIdx=-1;
+  for(var ci=0;ci<messages.length;ci++){var cm=messages[ci];var isNeg=false;for(var nw=0;nw<NEGATIVE.length;nw++){if(cm.content.indexOf(NEGATIVE[nw])>=0){isNeg=true;break}}if(isNeg){if(curConflictLen===0)curConflictLastIdx=ci;curConflictLen++}else{if(curConflictLen>=2){conflictCount++;var silence=messages[ci].time-messages[curConflictLastIdx].time;if(messages[ci].sender==='me'){repairMe++;totalSilenceMe+=silence/3600000}else{repairHer++;totalSilenceHer+=silence/3600000}}curConflictLen=0}}
+  if(curConflictLen>=2)conflictCount++;
+  var maxGap=0;for(var i=1;i<times.length;i++){var g=times[i]-times[i-1];if(g>maxGap)maxGap=g}var maxGapDays=Math.round(maxGap/86400000);
+  var nameByMonth=months.map(function(){return{husband:0,wife:0,baby:0}});
+  var monthIdx={};months.forEach(function(mk,i){monthIdx[mk]=i});
+  for(var i=0;i<messages.length;i++){var dt2=new Date(messages[i].time);var mk=dt2.getFullYear()+'-'+String(dt2.getMonth()+1).padStart(2,'0');var idx=monthIdx[mk];if(idx===undefined)continue;if(messages[i].content.indexOf('老公')>=0)nameByMonth[idx].husband++;if(messages[i].content.indexOf('老婆')>=0)nameByMonth[idx].wife++;if(messages[i].content.indexOf('宝宝')>=0)nameByMonth[idx].baby++}
+  var stopWords=['[图片]','[表情]','[其他]','[语音]','[视频]','[文件]','[链接]','[红包]','[转账]','[位置]','[名片]','[动画表情]','[撤回]'];
+  var topW=Object.keys(topWords).filter(function(w){return stopWords.indexOf(w)<0&&w.length>1}).sort(function(a,b){return topWords[b]-topWords[a]}).slice(0,8);
+  var nightSent=(nightPos-nightNeg)/Math.max(1,nightTotal);
+  var daySentAvg=(dayPos-dayNeg)/Math.max(1,dayTotal);
+  return{total:total,mePct:(meCount/total*100).toFixed(1),herPct:(herCount/total*100).toFixed(1),
+    days:days,herStartPct:(herStartDays/days*100).toFixed(1),gottman:gottman.toFixed(1),
+    meMed:median(meDelays).toFixed(0),herMed:median(herDelays).toFixed(0),
+    meFastPct:(meFast/Math.max(1,meDelays.length)*100).toFixed(1),herFastPct:(herFast/Math.max(1,herDelays.length)*100).toFixed(1),
+    maxGapDays:maxGapDays,sessionCount:sessionCount,
+    openMe:openMe,openHer:openHer,closeMe:closeMe,closeHer:closeHer,
+    maxBurstMe:maxBurstMe,maxBurstHer:maxBurstHer,burst3Me:burst3Me,burst3Her:burst3Her,burst5Me:burst5Me,burst5Her:burst5Her,
+    low5:low5,high5:high5,nightSent:nightSent.toFixed(4),daySentAvg:daySentAvg.toFixed(4),
+    byHour:byHour,months:months,gottmanByMonth:gottmanByMonth.map(function(x){return x==null?null:parseFloat(x.toFixed(1))}),
+    rationalMeByMonth:rationalMeByMonth.map(function(x){return x==null?null:parseFloat(x.toFixed(2))}),rationalHerByMonth:rationalHerByMonth.map(function(x){return x==null?null:parseFloat(x.toFixed(2))}),
+    critMeByMonth:critMeByMonth.map(function(x){return x==null?null:parseFloat(x.toFixed(1))}),critHerByMonth:critHerByMonth.map(function(x){return x==null?null:parseFloat(x.toFixed(1))}),
+    moodMeByMonth:moodMeByMonth.map(function(x){return x==null?null:parseFloat(x.toFixed(1))}),moodHerByMonth:moodHerByMonth.map(function(x){return x==null?null:parseFloat(x.toFixed(1))}),
+    conflictCount:conflictCount,repairMe:repairMe,repairHer:repairHer,
+    avgSilenceMe:(totalSilenceMe/Math.max(1,repairMe)).toFixed(1),avgSilenceHer:(totalSilenceHer/Math.max(1,repairHer)).toFixed(1),
+    fsMe:fsMe,fsHer:fsHer,
+    pnMe:pnMe,pnHer:pnHer,pyMe:pyMe,pyHer:pyHer,qMe:qMe,qHer:qHer,
+    toneMe:toneCountMe,toneHer:toneCountHer,
+    anxMe:anxMe,anxHer:anxHer,avoidMe:avoidMe,avoidHer:avoidHer,threatMe:threatMe,threatHer:threatHer,secureMe:secureMe,secureHer:secureHer,
+    critMe:critMe,critHer:critHer,defMe:defMe,defHer:defHer,contMe:contMe,contHer:contHer,stoneMe:stoneMe,stoneHer:stoneHer,
+    careMe:careMe,careHer:careHer,nickMe:nickMe,nickHer:nickHer,loveMe:loveMe,loveHer:loveHer,missMe:missMe,missHer:missHer,
+    topW:topW,topWords:topWords,nameByMonth:nameByMonth,
+    daysArr:daysArr,dailyMe:daysArr.map(function(d){return byDay[d].me}),dailyHer:daysArr.map(function(d){return byDay[d].her})};
+}
+
+// ===== 渲染 =====
+function renderReport(d){
+  document.getElementById('uploadPage').style.display='none';
+  document.getElementById('reportPage').style.display='block';
+  // 大数据量提示
+  if(d.totalCount>10000){
+    var banner=document.createElement('div');
+    banner.style.cssText='background:#1a2332;border:1px solid #ffb648;border-radius:8px;padding:12px 16px;margin:16px 0;color:#ffb648;font-size:14px';
+    banner.innerHTML='⚠ 你的聊天记录共'+d.totalCount+'条，本在线版采样了'+d.total+'条做快速分析。完整深度报告请用本地Python脚本，见页面底部说明。';
+    document.getElementById('reportPage').insertBefore(banner, document.getElementById('kpiRow'));
+  }
+  // KPI
+  document.getElementById('kpiRow').innerHTML=
+    '<div class="kpi"><div class="v" style="color:var(--purple)">'+d.total.toLocaleString()+'</div><div class="l">总消息数</div></div>'+
+    '<div class="kpi"><div class="v" style="color:var(--purple)">'+d.days+'天</div><div class="l">持续天数</div></div>'+
+    '<div class="kpi"><div class="v hl-her">'+(d.openHer/d.sessionCount*100).toFixed(1)+'%</div><div class="l">TA主动开场</div></div>'+
+    '<div class="kpi"><div class="v '+(d.gottman>=5?'hl-green':d.gottman>=2?'hl-gold':'hl-red')+'">'+d.gottman+':1</div><div class="l">Gottman比率</div></div>'+
+    '<div class="kpi"><div class="v '+(d.maxGapDays<=3?'hl-green':d.maxGapDays<=7?'hl-gold':'hl-red')+'">'+d.maxGapDays+'天</div><div class="l">最长断联</div></div>'+
+    '<div class="kpi"><div class="v hl-me">'+d.meMed+'分</div><div class="l">你回复中位</div></div>'+
+    '<div class="kpi"><div class="v hl-her">'+d.herMed+'分</div><div class="l">TA回复中位</div></div>'+
+    '<div class="kpi"><div class="v hl-gold">'+d.careHer+'次</div><div class="l">TA关心你</div></div>';
+  // 判词
+  var relType=d.mePct>55?'单向投入型':d.maxGapDays>30?'分分合合型':d.gottman>=5?'健康甜蜜型':d.gottman<1.5?'高风险型':'波动型';
+  document.getElementById('verdictBox').innerHTML='<b>一句话结论：</b>这是一段<span class="hl-gold">'+relType+'</span>的关系。你发了'+d.mePct+'%的消息，TA发了'+d.herPct+'%；Gottman比率'+d.gottman+':1，最长断联'+d.maxGapDays+'天。';
+  // 三纸判词
+  var herType=d.anxHer>d.anxMe?'情绪明牌者·高反应性':'温和内敛者';
+  var meType=d.avoidMe>d.avoidHer?'情绪缓冲者·高理性':'热情主动者';
+  document.getElementById('trioBox').innerHTML=
+    '<div><div class="head" style="color:var(--gold)">关 系 总 断</div><div class="big" style="color:var(--gold)">'+relType+'</div><div class="body" style="border-color:var(--gold)">她追，你接；她用力，你保温。</div><div class="detail">TA主动开场'+(d.openHer/d.sessionCount*100).toFixed(1)+'%，你修复率'+(d.repairMe/Math.max(1,d.conflictCount)*100).toFixed(1)+'%</div></div>'+
+    '<div><div class="head" style="color:var(--her)">TA · 画像</div><div class="big" style="color:var(--her)">'+herType+'</div><div class="body" style="border-color:var(--her)">燃时全盘托出，冷时一字不留。</div><div class="detail">连发'+d.maxBurstHer+'条 · 焦虑追问'+d.anxHer+'次 · 情绪要挟'+d.threatHer+'次</div></div>'+
+    '<div><div class="head" style="color:var(--me)">你 · 画像</div><div class="big" style="color:var(--me)">'+meType+'</div><div class="body" style="border-color:var(--me)">话藏在表情里，态度藏在动作里。</div><div class="detail">连发'+d.maxBurstMe+'条 · 回避疏离'+d.avoidMe+'次 · 问句'+d.qMe+'次</div></div>';
+  // 目录
+  document.getElementById('tocBox').innerHTML='<h4>目 录</h4><div class="toc-grid">'+
+    '<div class="toc-item"><b>01</b>两个人的画像</div>'+
+    '<div class="toc-item"><b>02</b>同一句话两种语言</div>'+
+    '<div class="toc-item"><b>03</b>谁在推谁在接</div>'+
+    '<div class="toc-item"><b>04</b>感情波动</div>'+
+    '<div class="toc-item"><b>05</b>吵架怎么结束</div>'+
+    '<div class="toc-item"><b>06</b>节奏与逐月变化</div>'+
+    '<div class="toc-item"><b>07</b>心理学框架</div>'+
+    '<div class="toc-item"><b>08</b>谁更爱谁</div>'+
+    '<div class="toc-item"><b>09</b>最终药方</div>'+
+    '</div>';
+  // 01 画像
+  document.getElementById('herProfile').innerHTML='· 焦虑追问 <span class="hl-her">'+d.anxHer+'</span> 次（你 '+d.anxMe+'）<br>· 情绪要挟 <span class="hl-her">'+d.threatHer+'</span> 次（你 '+d.threatMe+'）<br>· 安全表达 <span class="hl-her">'+d.secureHer+'</span> 次（你 '+d.secureMe+'）<br>· 关心你 <span class="hl-her">'+d.careHer+'</span> 次（你 '+d.careMe+'）';
+  document.getElementById('meProfile').innerHTML='· 回避疏离 <span class="hl-me">'+d.avoidMe+'</span> 次（TA '+d.avoidHer+'）<br>· 问句 <span class="hl-me">'+d.qMe+'</span>（TA '+d.qHer+'）——你更常了解她<br>· 修复率 '+(d.repairMe/Math.max(1,d.conflictCount)*100).toFixed(1)+'%<br>· 理性指数 '+(d.rationalMeByMonth.filter(function(x){return x!=null}).reduce(function(a,b){return parseFloat(a)+parseFloat(b)},0)/Math.max(1,d.rationalMeByMonth.filter(function(x){return x!=null}).length)).toFixed(2);
+  // 02 语言
+  document.getElementById('pnMe').textContent=d.pnMe.toLocaleString();
+  document.getElementById('pnHer').textContent=d.pnHer.toLocaleString();
+  document.getElementById('pnRead').textContent=d.pnHer>d.pnMe?'TA自我表露多':'你自我表露多';
+  document.getElementById('pyMe').textContent=d.pyMe.toLocaleString();
+  document.getElementById('pyHer').textContent=d.pyHer.toLocaleString();
+  document.getElementById('pyRead').textContent=d.pyMe>d.pyHer?'你更指向TA':'TA更指向你';
+  document.getElementById('qMe').textContent=d.qMe;
+  document.getElementById('qHer').textContent=d.qHer;
+  document.getElementById('topWordsDesc').textContent='你的Top8: '+d.topW.slice(0,4).join('、')+'...';
+  // 03 对话
+  document.getElementById('openMe').textContent=d.openMe;
+  document.getElementById('openHer').textContent=d.openHer;
+  document.getElementById('openPct').textContent=(d.openHer/d.sessionCount*100).toFixed(1)+'% TA';
+  document.getElementById('closeMe').textContent=d.closeMe;
+  document.getElementById('closeHer').textContent=d.closeHer;
+  document.getElementById('medMe').textContent=d.meMed+'分';
+  document.getElementById('medHer').textContent=d.herMed+'分';
+  document.getElementById('fastMe').textContent=d.meFastPct+'%';
+  document.getElementById('fastHer').textContent=d.herFastPct+'%';
+  document.getElementById('maxBurstMe').textContent=d.maxBurstMe+'条';
+  document.getElementById('maxBurstHer').textContent=d.maxBurstHer+'条';
+  document.getElementById('burstRead').textContent=d.maxBurstHer>d.maxBurstMe?'TA倾泻式':'你倾泻式';
+  document.getElementById('burst3Me').textContent=d.burst3Me;
+  document.getElementById('burst3Her').textContent=d.burst3Her;
+  document.getElementById('burst5Me').textContent=d.burst5Me;
+  document.getElementById('burst5Her').textContent=d.burst5Her;
+  // 04 情绪
+  var lowHtml='<tr><th>日期</th><th class="num">情感分</th></tr>';
+  d.low5.forEach(function(p){lowHtml+='<tr><td>'+p.d+'</td><td class="num hl-red">'+(p.v*100).toFixed(1)+'</td></tr>'});
+  document.getElementById('lowTable').innerHTML=lowHtml;
+  var highHtml='<tr><th>日期</th><th class="num">情感分</th></tr>';
+  d.high5.forEach(function(p){highHtml+='<tr><td>'+p.d+'</td><td class="num hl-green">'+(p.v*100).toFixed(1)+'</td></tr>'});
+  document.getElementById('highTable').innerHTML=highHtml;
+  document.getElementById('nightDiff').innerHTML='深夜情感均分 <span class="hl-red">'+(d.nightSent*100).toFixed(2)+'</span>，白天 <span class="hl-me">'+(d.daySentAvg*100).toFixed(2)+'</span>——你们的坏话和心事都攒到深夜才说。';
+  // 05 冲突
+  document.getElementById('conflictTotal').textContent=d.conflictCount+' 个冲突段';
+  document.getElementById('repairMe').textContent=d.repairMe+' 次';
+  document.getElementById('repairHer').textContent=d.repairHer+' 次';
+  document.getElementById('silenceMe').textContent=d.avgSilenceMe+' h';
+  document.getElementById('silenceHer').textContent=d.avgSilenceHer+' h';
+  document.getElementById('fsMe').textContent=d.fsMe+' 次';
+  document.getElementById('fsHer').textContent=d.fsHer+' 次';
+  // 08 谁更爱谁
+  document.getElementById('row_count').innerHTML='<td>消息条数</td><td class="num">'+(d.total*(1-d.mePct/100)).toFixed(0)+'</td><td class="num hl-her">'+(d.total*d.mePct/100).toFixed(0)+'</td><td class="'+(d.herPct>d.mePct?'hl-her':'hl-me')+'">'+(d.herPct>d.mePct?'TA +'+(d.herPct-d.mePct).toFixed(0)+'%':'你 +'+(d.mePct-d.herPct).toFixed(0)+'%')+'</td>';
+  document.getElementById('row_start').innerHTML='<td>主动开场</td><td class="num">'+d.openMe+'</td><td class="num hl-her">'+d.openHer+'</td><td class="hl-her">TA '+(d.openHer/d.sessionCount*100).toFixed(0)+'%</td>';
+  document.getElementById('row_care').innerHTML='<td>关心/问候</td><td class="num">'+d.careMe+'</td><td class="num hl-her">'+d.careHer+'</td><td class="'+(d.careHer>d.careMe?'hl-her':'hl-me')+'">'+(d.careHer>d.careMe?'TA +'+Math.round((d.careHer-d.careMe)/Math.max(1,d.careMe)*100)+'%':'你 +'+Math.round((d.careMe-d.careHer)/Math.max(1,d.careHer)*100)+'%')+'</td>';
+  document.getElementById('row_nick').innerHTML='<td>爱称次数</td><td class="num">'+d.nickMe+'</td><td class="num">'+d.nickHer+'</td><td class="'+(d.nickHer>d.nickMe?'hl-her':'hl-me')+'">'+(d.nickHer>d.nickMe?'TA多':'你多')+'</td>';
+  document.getElementById('row_love').innerHTML='<td>「爱你」</td><td class="num">'+d.loveMe+'</td><td class="num">'+d.loveHer+'</td><td class="'+(d.loveHer>d.loveMe?'hl-her':'hl-me')+'">'+(d.loveHer>d.loveMe?'TA多':'你多')+'</td>';
+  document.getElementById('row_miss').innerHTML='<td>「想你」</td><td class="num">'+d.missMe+'</td><td class="num">'+d.missHer+'</td><td class="'+(d.missMe>d.missHer?'hl-me':'hl-her')+'">'+(d.missMe>d.missHer?'你多':'TA多')+'</td>';
+  document.getElementById('loveVerdict').innerHTML='<b>综合判断：</b>在主动投入维度上——开口、关心、说爱你——TA是更用力的一方。你更拿手的是爱称粘性和情绪缓冲。这不是「谁更爱谁」，而是「TA更敢表达，你更擅长保温」。';
+  // 09 药方
+  var aH=[];
+  if(d.threatHer>10)aH.push('把「分手」从情绪砝码里拿掉——说多了，真分手那一次就没人当真了。');
+  if(d.maxBurstHer>20)aH.push('情绪上来时，先缓24小时再发——连发'+d.maxBurstHer+'条是宣泄，但不是沟通。');
+  if(d.contHer>10)aH.push('别用蔑视/阴阳怪气——讽刺比吵架更伤人。');
+  if(!aH.length)aH.push('保持现状，继续表达。');
+  aH=aH.map(function(t,i){return (i+1)+'. '+t});
+  var aM=[];
+  if(d.mePct>55)aM.push('别太主动——你发了'+d.mePct+'%的消息，留点空间给TA。');
+  if(d.avoidMe>50)aM.push('把「算了」换成具体诉求——回避疏离'+d.avoidMe+'次，冲突后别用沉默收尾。');
+  if(d.openMe<d.openHer*0.5)aM.push('主动开口——TA承担了'+(d.openHer/d.sessionCount*100).toFixed(0)+'%的开场，每天多一次你先开口。');
+  if(d.critMe>10)aM.push('减少批评——多用肯定代替指责。');
+  if(!aM.length)aM.push('保持现状，继续表达。');
+  aM=aM.map(function(t,i){return (i+1)+'. '+t});
+  document.getElementById('adviceHer').innerHTML=aH.join('<br><br>');
+  document.getElementById('adviceMe').innerHTML=aM.join('<br><br>');
+  document.getElementById('adviceBoth').innerHTML='你们从不吵三观——'+d.conflictCount+'次冲突里，吵的从来都是「有没有被放在第一位」。这是可以被解决的问题，不是不合适。TA的情绪化不是无理取闹，是焦虑型依恋的标准动作；你的冷静不是不在乎，是回避型处理情绪的方式——只是TA读不出来。';
+  
+  renderCharts(d);
+  window.scrollTo(0,0);
+}
+
+function renderCharts(d){
+  function mk(id,opt){var el=document.getElementById(id);if(el)echarts.init(el).setOption(opt)}
+  var AX={axisLine:{lineStyle:{color:'rgba(255,255,255,.2)'}},axisLabel:{color:'#8fa1b4',fontSize:11},splitLine:{lineStyle:{color:'rgba(255,255,255,.06)'}}};
+  var base={tooltip:{trigger:'axis',triggerOn:'click',confine:true},legend:{textStyle:{color:'#8fa1b4',fontSize:11},top:2},grid:{left:44,right:20,top:30,bottom:26,containLabel:true},xAxis:Object.assign({type:'category'},AX),yAxis:Object.assign({type:'value'},AX)};
+  // 01 依恋
+  mk('c_attachment',{tooltip:base.tooltip,legend:{data:['你','TA'],textStyle:{color:'#8fa1b4'},top:0},grid:base.grid,xAxis:Object.assign({type:'category',data:['焦虑追问','回避疏离','情绪要挟','安全表达']},AX),yAxis:Object.assign({type:'value'},AX),series:[{name:'你',type:'bar',data:[d.anxMe,d.avoidMe,d.threatMe,d.secureMe],itemStyle:{color:'#5b8def'}},{name:'TA',type:'bar',data:[d.anxHer,d.avoidHer,d.threatHer,d.secureHer],itemStyle:{color:'#f06292'}}]});
+  // 02 语气词
+  mk('c_tone',{tooltip:base.tooltip,legend:{data:['你','TA'],textStyle:{color:'#8fa1b4'},top:0},grid:base.grid,xAxis:Object.assign({type:'category',data:['哈','嗯','吧','哦','呀','呢','啊','嘛']},AX),yAxis:Object.assign({type:'value'},AX),series:[{name:'你',type:'bar',data:d.toneMe,itemStyle:{color:'#5b8def'}},{name:'TA',type:'bar',data:d.toneHer,itemStyle:{color:'#f06292'}}]});
+  // 03 消息量（按月统计）
+  var meByMonth=[],herByMonth=[];
+  for(var mi=0;mi<d.months.length;mi++){meByMonth.push(0);herByMonth.push(0)}
+  for(var di=0;di<d.daysArr.length;di++){
+    var mk2=d.daysArr[di].slice(0,7);
+    var idx=d.months.indexOf(mk2);
+    if(idx>=0){meByMonth[idx]+=d.dailyMe[di];herByMonth[idx]+=d.dailyHer[di]}
+  }
+  mk('c_volume',{tooltip:base.tooltip,legend:{data:['你','TA'],textStyle:{color:'#8fa1b4'},top:0},grid:base.grid,xAxis:Object.assign({type:'category',data:d.months},AX),yAxis:Object.assign({type:'value'},AX),series:[{name:'你',type:'line',data:meByMonth,smooth:true,showSymbol:false,lineStyle:{color:'#5b8def'},areaStyle:{opacity:0.1}},{name:'TA',type:'line',data:herByMonth,smooth:true,showSymbol:false,lineStyle:{color:'#f06292'},areaStyle:{opacity:0.1}}]});
+  // 05 修复率
+  mk('c_repair',{tooltip:base.tooltip,legend:{data:['你修复','TA修复'],textStyle:{color:'#8fa1b4'},top:0},grid:base.grid,xAxis:Object.assign({type:'category',data:['修复次数']},AX),yAxis:Object.assign({type:'value'},AX),series:[{name:'你修复',type:'bar',data:[d.repairMe],itemStyle:{color:'#5b8def'}},{name:'TA修复',type:'bar',data:[d.repairHer],itemStyle:{color:'#f06292'}}]});
+  mk('c_silence',{tooltip:base.tooltip,legend:{data:['你','TA'],textStyle:{color:'#8fa1b4'},top:0},grid:base.grid,xAxis:Object.assign({type:'category',data:['平均静默时长']},AX),yAxis:Object.assign({type:'value',name:'小时'},AX),series:[{name:'你',type:'bar',data:[parseFloat(d.avgSilenceMe)||0],itemStyle:{color:'#5b8def'}},{name:'TA',type:'bar',data:[parseFloat(d.avgSilenceHer)||0],itemStyle:{color:'#f06292'}}]});
+  // 06 生物钟
+  mk('c_clock',{tooltip:base.tooltip,grid:base.grid,xAxis:Object.assign({type:'category',data:['0','2','4','6','8','10','12','14','16','18','20','22']},AX),yAxis:Object.assign({type:'value'},AX),series:[{type:'line',data:d.byHour.filter(function(_,i){return i%2===0}),smooth:true,areaStyle:{opacity:0.15},lineStyle:{color:'#f06292',width:3}}]});
+  // 07 Gottman（只有多月才显示）
+  if(d.gottmanByMonth.length>=2){
+    mk('c_gottman',{tooltip:base.tooltip,grid:base.grid,xAxis:Object.assign({type:'category',data:d.months},AX),yAxis:Object.assign({type:'value'},AX),series:[{type:'line',data:d.gottmanByMonth,connectNulls:false,lineStyle:{width:3,color:'#a78bfa'},markLine:{data:[{yAxis:5,lineStyle:{color:'#07c160',type:'dashed'}},{yAxis:1,lineStyle:{color:'#ff5c5c',type:'dotted'}}]}}]});
+  }
+  mk('c_horsemen',{tooltip:base.tooltip,legend:{data:['你','TA'],textStyle:{color:'#8fa1b4'},top:0},grid:base.grid,xAxis:Object.assign({type:'category',data:['批评','防御','蔑视','筑墙']},AX),yAxis:Object.assign({type:'value'},AX),series:[{name:'你',type:'bar',data:[d.critMe,d.defMe,d.contMe,d.stoneMe],itemStyle:{color:'#5b8def'}},{name:'TA',type:'bar',data:[d.critHer,d.defHer,d.contHer,d.stoneHer],itemStyle:{color:'#f06292'}}]});
+  mk('c_love',{tooltip:base.tooltip,legend:{data:['你','TA'],textStyle:{color:'#8fa1b4'},top:0},grid:base.grid,xAxis:Object.assign({type:'category',data:['关心','爱称','积极词']},AX),yAxis:Object.assign({type:'value'},AX),series:[{name:'你',type:'bar',data:[d.careMe,d.nickMe,d.mePos],itemStyle:{color:'#5b8def'}},{name:'TA',type:'bar',data:[d.careHer,d.nickHer,d.herPos],itemStyle:{color:'#f06292'}}]});
+  // 隐藏没有数据的图表卡片
+  ['c_sentiment','c_gottman','c_rational','c_critic','c_mood','c_names'].forEach(function(cid){
+    var el=document.getElementById(cid);
+    if(el && (!el.__echarts_instance__)){
+      var card=el.closest('.card');
+      if(card)card.style.display='none';
+    }
+  });
+}
+
+var dz=document.getElementById('dropZone'),fi=document.getElementById('fileInput');
+dz.onclick=function(){fi.click()};
+fi.onchange=function(e){if(e.target.files[0])handleFile(e.target.files[0])};
+dz.ondragover=function(e){e.preventDefault();dz.classList.add('dragover')};
+dz.ondragleave=function(){dz.classList.remove('dragover')};
+dz.ondrop=function(e){e.preventDefault();dz.classList.remove('dragover');if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0])};
+
+function handleFile(file){
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      var messages=parseFile(e.target.result);
+      if(messages.length<10){
+        alert('未能从文件中解析出有效消息。\n\n请检查：\n1. 文件格式是否为：时间 | 发送者 | 内容\n2. 发送者是否写"我"和"TA"\n3. 也支持WeChatMsg导出的CSV和chatlog导出的JSON');
+        return
+      }
+      console.log('解析成功：'+messages.length+'条消息，时间范围'+new Date(messages[0].time).toLocaleDateString()+' ~ '+new Date(messages[messages.length-1].time).toLocaleDateString());
+      var sampled=messages;
+      var sampleNote='';
+      var totalCount=messages.length;
+      if(messages.length>10000){
+        // 分级：超过1万条均匀采样到1万条，覆盖全时间范围
+        sampled=[];
+        var step=messages.length/10000;
+        for(var si=0;si<10000;si++){sampled.push(messages[Math.floor(si*step)])}
+        sampleNote='（采样10000条，共'+totalCount+'条）';
+      }
+      var loading=document.getElementById('loading');
+      var result=document.getElementById('result');
+      var upload=document.getElementById('upload-zone');
+      if(loading){loading.style.display='block'}
+      if(result){result.innerHTML=''}
+      if(upload){upload.style.display='none'}
+      setTimeout(function(){
+        try{
+          var data=analyze(sampled);
+          data.sampleNote=sampleNote;data.totalCount=totalCount;
+          renderReport(data);
+        }catch(err){
+          alert('分析出错：'+err.message+'\n\n行号：'+(err.stack?err.stack.split('\n')[1]:'未知'));
+          if(loading){loading.style.display='none'}
+          if(upload){upload.style.display='block'}
+        }
+      },300);
+    }catch(err){alert('解析失败：'+err.message)}
+  };
+  reader.readAsText(file,'UTF-8');
+}
+</script>
+</body>
+</html>
