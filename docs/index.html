@@ -41,6 +41,8 @@ td.a { color: #b9c8d8; }
 .tag-blue { background: rgba(91,141,239,.16); color: #7fb0ff; }
 .box ol { margin-left: 19px; font-size: 13px; color: #b9c8d8; }
 .box li { margin-bottom: 7px; }
+.sub-h { font-size: 15px; font-weight: 700; color: #e9eef4; margin: 20px 0 10px; }
+.sub-h:first-of-type { margin-top: 4px; }
 pre.cmd { background: #0b1118; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: 9px 11px; font-size: 11.5px; color: #c4b5fd; white-space: pre-wrap; word-break: break-all; margin: 6px 0; font-family: ui-monospace, Consolas, monospace; line-height: 1.6; }
 .box b { color: #e9eef4; }
 code { background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 4px; font-size: 12px; color: #a78bfa; }
@@ -171,6 +173,49 @@ python chatkit/chatkit.py export --q "关键词" --ctx 5 --out out/my --file out
         <tr><td class="q">交给 AI 接着解读</td><td class="a">内置口令，WorkBuddy、豆包电脑版等支持本地模式的电脑 AI 都能调用；真名可脱敏</td></tr>
       </tbody>
     </table>
+  </section>
+
+  <section class="block">
+    <div class="kicker">数据范围与依据</div>
+    <h2 class="sec-title">能算什么、凭什么这么算，一次说清</h2>
+
+    <div class="sub-h">1. 数据范围：导出的记录里，哪些会算进去</div>
+    <table>
+      <thead><tr><th style="width:210px">内容类型</th><th>怎么处理</th></tr></thead>
+      <tbody>
+        <tr><td class="q">文字消息</td><td class="a"><b>核心分析对象</b>：直接进统计、情感词、冲突与心理指标计算。微信自带 txt 导出或解密导出的文字都可以。</td></tr>
+        <tr><td class="q">语音消息</td><td class="a"><b>需先转成文字再算内容</b>：默认只统计「发了多少条语音」；语音说了什么，要用本机语音转写（本工具 <code>voice</code> / <code>deep</code> 档自带本机转写回灌，或用其他离线语音转文字工具）转成文字后并入，再一起分析。</td></tr>
+        <tr><td class="q">内置表情符号</td><td class="a"><b>计入语气与表情策略</b>：如 <code>[捂脸]</code> 等文字形式表情会统计次数、占比和逐月变化；纯动画表情只计发送条数。</td></tr>
+        <tr><td class="q">图片 / 视频 / 链接 / 红包等</td><td class="a"><b>不解析具体内容</b>：图片里拍了什么、视频讲了什么、网页链接正文、红包金额等<b>不在分析范围内</b>；若导出文件带消息类型，只统计「发了多少次、谁更爱发」（微信自带 txt 会把这类消息导成占位符，类型分布会失真）。</td></tr>
+        <tr><td class="q">系统消息</td><td class="a"><b>自动清洗剔除</b>：撤回提示、拍一拍、转发通知、纯网址或长账号串等不当成日常对话参与情感分析。</td></tr>
+      </tbody>
+    </table>
+    <div class="tip" style="margin-top:10px;margin-bottom:4px"><b>技术党想扩展图片 / 视频 / 链接也可以</b>：图片可用本机视觉模型（如 Ollama 本地多模态模型）或 OCR 生成文字描述，表情包建映射表转成文字；视频取摘要或语音轨道转文字；链接抓取标题/正文摘要——把这些文本写回 <code>standard_messages.json</code> 对应消息的 <code>content</code>（或合并进文本后重新 ingest）再跑分析即可。全程也可在本机离线完成。</div>
+
+    <div class="sub-h">2. 心理学方法 / 科学依据：理论怎么落到数字上</div>
+    <table>
+      <thead><tr><th style="width:230px">理论或方法来源</th><th>在本报告里对应什么</th></tr></thead>
+      <tbody>
+        <tr><td class="q">Gottman 婚姻研究</td><td class="a"><b>正负情绪比率</b>（5:1 健康线、1:1 警戒线）与<b>「四骑士」</b>（批评、蔑视、防御、筑墙）→ 用情感词表与四骑士表达频次近似量化。</td></tr>
+        <tr><td class="q">成人依恋理论</td><td class="a">把<b>焦虑追问、回避疏离</b>等依恋行为映射到聊天句式与用词上，统计双向频次与逐月变化。</td></tr>
+        <tr><td class="q">Bids 连接邀请 &amp; Gable 回应研究</td><td class="a"><b>情感连接邀请接住率</b>（对方抛出话题/示好有没有接）与<b>好消息回应方式</b>（积极建设性回应还是泼冷水）。</td></tr>
+        <tr><td class="q">Sternberg 爱情三角理论</td><td class="a">从<b>亲密、激情、承诺</b>三类话语线索（称呼、亲密表达、未来计划与承诺词）做文本近似映射。</td></tr>
+        <tr><td class="q">冲突修复 &amp; 跨领域预警思路</td><td class="a">统计<b>冲突修复率、谁先低头、吵后静默时长</b>；借鉴复杂系统「<b>临界慢化</b>」预警思路与金融「<b>事件研究</b>」方法看吵架前后的指标变化（属跨领域借鉴，非临床验证）。</td></tr>
+        <tr><td class="q">综合健康分（0~100 分）</td><td class="a">五维加权：<b>情绪基调 30%</b>（Gottman 比率）＋<b>冲突与修复 25%</b>＋<b>四骑士控制 20%</b>＋<b>依恋安全 15%</b>＋<b>连接稳定 10%</b>（有聊天的天数占比），阈值公开可复核。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="sub-h">3. 数据处理方法：怎么让算出来的数字不虚</div>
+    <div class="box" style="padding:14px 18px">
+      <ul style="margin-left:18px;font-size:13.5px;color:#b9c8d8;line-height:1.8">
+        <li><b>格式归一与清洗</b>：自动兼容 txt / csv / json / jsonl / tsv 与常见编码；剔除空内容、系统通知和无效时间；<b>相邻消息间隔超过 6 小时切为一个会话段</b>，用来算谁先开口、回复速度与冲突段落。</li>
+        <li><b>防误判守卫</b>：带<b>否定词守卫</b>（「不爱」「没有想你」不会被误算成正面）；单字词不做子串匹配；「累/困/饿/忙」等状态词不算消极，「嗯/哦/好吧」不算筑墙（否则会虚高几十倍）。</li>
+        <li><b>跨人公平对比</b>：两人对比一律按<b>每千条频次或占比</b>归一化，不因谁话多谁就指标高；情感净分＝（积极词 − 消极词）÷ 消息数 × 100。</li>
+        <li><b>口径分轨不混算</b>：纯文字档（<code>quick</code>）、含语音转写档（<code>voice</code>）和深度档（<code>deep</code>）分开统计、分开出报告；支持 <code>--anonymize</code> 真名脱敏。</li>
+        <li><b>可选深度语义增强</b>（<code>deep</code> 档）：语音本机 ASR 转写回灌、FTS5 全文 + 向量索引混合检索，以及本机 7B 模型语义复核（枚举限定标签 + 编号回填减少幻觉），全部在本机离线跑。</li>
+      </ul>
+      <p style="font-size:12.5px;color:#8fa2b8;margin-top:8px">说明：以上心理学指标都是把关系科学概念映射到聊天文本上的<b>统计近似</b>，不是临床心理量表测评或医学诊断。</p>
+    </div>
   </section>
 
   <div class="foot">

@@ -1,6 +1,6 @@
 # chatkit · 聊天记录一键分析技能包
 
-**拖进聊天记录，自动出报告，想查什么一键导成表格，全在本机不上传。** 零第三方依赖，整个文件夹发给别人或 AI 就能用。
+**给感情做一次「全身体检」：看清 TA 有多在意你、感情有没有变、吵架卡在哪——12 章图表报告，全在本机运行、不上传。** 零第三方依赖，整个文件夹发给别人或 AI 就能用。
 
 ## 不懂代码？交给电脑上的本地 AI 帮你跑
 
@@ -39,9 +39,9 @@ python chatkit.py run --profile quick --in "你的聊天记录.json" --out "输�
 
 | Profile | 内容 | 依赖 | 产物 |
 |---|---|---|---|
-| `quick` | 纯代码统计与关系分析，10 章 HTML 报告 | 无（仅标准库） | `report_quick.html` + `manifest.json` |
+| `quick` | 纯代码统计与关系分析，12 章 HTML 报告 | 无（仅标准库） | `report_quick.html` + `manifest.json` |
 | `voice` | 纳入已有语音转写文本，同样零依赖 | 无（新转 silk 音频才需 FunASR） | `report_voice.html` |
-| `deep` | 10 章报告 + 参数化 FTS5/向量索引 + 7B 语义层 | 可选 Ollama 7B + numpy/bge，缺依赖自动降级 | `report_deep.html` + `index/` + `semantic/` + `deep_steps.md` |
+| `deep` | 12 章报告 + 参数化 FTS5/向量索引 + 7B 语义层 | 可选 Ollama 7B + numpy/bge，缺依赖自动降级 | `report_deep.html` + `index/` + `semantic/` + `deep_steps.md` |
 
 ## 深度链路（阶段二 · 参数化脱敏版）
 

@@ -55,9 +55,9 @@ python chatkit.py export --q "关键词" --ctx 5 --out out/demo
 - **输入**：`.json`（顶层 list 或 `messages/data/items/records`）、`.jsonl`、`.csv`、`.tsv`、`.txt`（`时间 | 说话人 | 内容`）。字段别名自动识别，详见 `docs/data_schema.md`。
 - **输出目录固定三件套**：
   - `standard_messages.json` — 统一标准消息（核心字段 `ts / day / hm / sender / is_self / content / msg_type`，可选 `voice_text / server_id`）
-  - `standard.txt` — 供 10 章引擎使用的 `时间 | 说话人 | 内容` 文本
+  - `standard.txt` — 供 12 章引擎使用的 `时间 | 说话人 | 内容` 文本
   - `manifest.json` — 条数、日期跨度、活跃天数、说话人分布、语音覆盖率、口径标签、SHA256 指纹
-- **报告**：`report_quick.html` / `report_voice.html`（10 章深度报告），`run_result.json`（运行记录）。
+- **报告**：`report_quick.html` / `report_voice.html`（12 章深度报告），`run_result.json`（运行记录）。
 
 ## 4. 目录结构
 
