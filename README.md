@@ -47,8 +47,7 @@
 
 可用 **WorkBuddy、豆包电脑版、Codex、Claude Code 等 AI 电脑端软件**（开启能读写文件、执行命令的本地 / Agent 模式）。AI 在你电脑上全量分析、打开报告并用大白话讲结果；后续想追问或查某类对话，直接让 AI 导成 Excel。
 
-<details>
-<summary>方式三 · 技术党版（点开看：Python 命令行全量跑法）</summary>
+#### 方式三 · 技术党版（Python 命令行全量跑法）
 
 1. 装 Python 3.9+（python.org 安装第一屏勾选 **Add Python to PATH**）。
 2. [下载源码 ZIP](https://github.com/liucheshang/wechat-relationship-analyzer/archive/refs/heads/main.zip) 解压，进入文件夹空白处 **Shift + 右键** 选「在终端中打开」（或地址栏输 `cmd` 回车）。
@@ -66,7 +65,7 @@
 
 小提示：找不到 `python` 就换成 `py -3`；`--ctx` 支持 `0 / 5 / 10 / 50 / day`；`--anonymize` 真名脱敏；`--me` / `--her` 自定义显示名；进阶参数见 [`chatkit/README.md`](chatkit/README.md)。
 
-</details>
+
 
 ## 数据来源与范围
 
