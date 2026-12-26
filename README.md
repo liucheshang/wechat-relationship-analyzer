@@ -68,10 +68,6 @@
 
 </details>
 
-**隐私承诺（可验证）**：在线版纯浏览器本地计算、刷新即清空（页面无任何上传请求，断网也能用）；本机版默认离线运行、不联网上传。提取密钥只在本机校验、用完即删。
-
-[在线试用（拖入文件）](https://liucheshang.github.io/wechat-relationship-analyzer/analyzer.html) · [下载本机版源码 ZIP](https://github.com/liucheshang/wechat-relationship-analyzer/archive/refs/heads/main.zip) · [导出与密钥说明](https://liucheshang.github.io/wechat-relationship-analyzer/export-guide.html)
-
 ## 数据来源与范围
 
 | 内容类型 | 怎么处理 |

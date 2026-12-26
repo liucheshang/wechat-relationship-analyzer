@@ -139,13 +139,14 @@ details.fold .inner { margin-top: 6px; }
         <li>电脑浏览器打开 <a href="https://liucheshang.github.io/wechat-relationship-analyzer/analyzer.html" style="color:#5ee0a0">在线版</a>，把导出的文件拖进去就出报告，不用装软件、刷新即清空。</li>
         <li>唯一限制：超过 <b>1 万条</b>会均匀抽样 1 万条；要全量、语音转写或导表格，用下面两种方式。</li>
       </ol>
+      <div class="actions" style="justify-content:flex-start;margin-top:12px"><a class="btn btn-primary" href="https://liucheshang.github.io/wechat-relationship-analyzer/analyzer.html">打开在线试用（拖入文件）→</a></div>
     </div>
 
     <div class="box" id="ai-way" style="margin-bottom:12px;border-color:rgba(7,193,96,.35)">
       <span class="tag tag-green">方式二 · 小白结合 AI 版（全量推荐）</span>
       <h3>不用碰代码，让 AI 全量跑完再讲给你听</h3>
       <ol>
-        <li>把 <code>小白把这段发给AI.txt</code> 发给 AI（拖文件或复制文字都行），连同第一步导出的聊天记录一起发过去。</li>
+        <li>把 <a href="https://github.com/liucheshang/wechat-relationship-analyzer/blob/main/%E5%B0%8F%E7%99%BD%E6%8A%8A%E8%BF%99%E6%AE%B5%E5%8F%91%E7%BB%99AI.txt" target="_blank" style="color:#5ee0a0;text-decoration:underline"><code>小白把这段发给AI.txt</code></a>（点此打开，右上角下载或复制全文）发给 AI（拖文件或复制文字都行），连同第一步导出的聊天记录一起发过去。</li>
         <li>可用 <b>WorkBuddy、豆包电脑版、Codex、Claude Code 等 AI 电脑端软件</b>（开启能读写文件、执行命令的本地 / Agent 模式）。AI 全量跑报告、用大白话讲结果，还能继续追问、导 Excel。</li>
       </ol>
     </div>
@@ -155,7 +156,7 @@ details.fold .inner { margin-top: 6px; }
       <div class="inner box" style="padding:14px 16px;border:0;background:#101720">
         <ol>
           <li><b>装 Python</b>：python.org 下载 <b>Python 3.9+</b>（第一屏务必勾选 <b>Add Python to PATH</b>）。</li>
-          <li><b>下载源码、打开终端</b>：GitHub 点 Code → Download ZIP 解压；进入文件夹空白处 <b>Shift + 右键</b> 选「在终端中打开」（或地址栏输 <code>cmd</code> 回车）。</li>
+          <li><b>下载源码、打开终端</b>：点这里 <a href="https://github.com/liucheshang/wechat-relationship-analyzer/archive/refs/heads/main.zip" style="color:#5ee0a0;text-decoration:underline">下载源码 ZIP</a> 后解压；进入文件夹空白处 <b>Shift + 右键</b> 选「在终端中打开」（或地址栏输 <code>cmd</code> 回车）。</li>
           <li><b>复制回车</b>（引号里换成导出的文件路径），跑完进 <code>out/my</code> 双击 <b><code>report_quick.html</code></b> 看报告：
             <pre class="cmd">python chatkit/chatkit.py run --profile quick --in "这里换成导出的文件路径.txt" --out out/my</pre>
           </li>
@@ -166,15 +167,6 @@ details.fold .inner { margin-top: 6px; }
         <div class="mini-note">找不到 <code>python</code> 就换成 <code>py -3</code>；<code>--ctx 5</code> 是多带前后各 5 条上下文（可改 10、50、day）；更多参数见仓库 <code>chatkit/README.md</code>。</div>
       </div>
     </details>
-    <div class="actions">
-      <a class="btn btn-primary" href="https://liucheshang.github.io/wechat-relationship-analyzer/analyzer.html">在线试用（拖入文件）→</a>
-      <a class="btn" href="#ai-way">让 AI 帮我做（小白推荐）</a>
-      <a class="btn" href="https://github.com/liucheshang/wechat-relationship-analyzer/archive/refs/heads/main.zip">下载本机版源码 ZIP</a>
-      <a class="btn" href="https://liucheshang.github.io/wechat-relationship-analyzer/export-guide.html">导出与密钥说明</a>
-    </div>
-    <div class="privacy-bar">
-      <b>隐私承诺（可验证）</b>：在线版纯浏览器本地计算、刷新即清空（页面没有任何上传请求，断网也能打开使用）；本机版默认离线运行、不联网上传。提取密钥只在本机校验，用完即删。
-    </div>
   </section>
 
   <section class="block">
