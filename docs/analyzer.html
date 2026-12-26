@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>关系分析器 · 深度版</title>
-<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<script src="echarts.min.js"></script>
+<script>if(!window.echarts){document.write('<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"><\/script>');}</script>
 <style>
 :root{
 --bg:#0e1318;--panel:#151d26;--panel2:#1a242f;--line:rgba(255,255,255,.08);
@@ -577,7 +578,7 @@ function renderReport(d){
 }
 
 function renderCharts(d){
-  function mk(id,opt){var el=document.getElementById(id);if(el)echarts.init(el).setOption(opt)}
+  function mk(id,opt){var el=document.getElementById(id);if(el&&window.echarts){var c=echarts.getInstanceByDom(el)||echarts.init(el);c.setOption(opt)}}
   var AX={axisLine:{lineStyle:{color:'rgba(255,255,255,.2)'}},axisLabel:{color:'#8fa1b4',fontSize:11},splitLine:{lineStyle:{color:'rgba(255,255,255,.06)'}}};
   var base={tooltip:{trigger:'axis',triggerOn:'click',confine:true},legend:{textStyle:{color:'#8fa1b4',fontSize:11},top:2},grid:{left:44,right:20,top:30,bottom:26,containLabel:true},xAxis:Object.assign({type:'category'},AX),yAxis:Object.assign({type:'value'},AX)};
   // 01 依恋

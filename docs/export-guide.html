@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>聊天记录怎么从电脑里导出来 · 密钥与解密说明</title>
+<style>
+:root{--bg:#0e1318;--panel:#151d26;--line:rgba(255,255,255,.09);--text:#e9eef4;--sub:#9fb1c4;--green:#5ee0a0}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.75}
+.wrap{max-width:860px;margin:0 auto;padding:36px 22px 56px}
+a{color:var(--green)}
+h1{font-size:26px;margin-bottom:8px}
+.lead{color:var(--sub);font-size:14px;margin-bottom:22px}
+h2{font-size:19px;margin:28px 0 10px;color:var(--green)}
+p,li{font-size:14px;color:#c9d3de}
+ul,ol{margin-left:20px}
+li{margin-bottom:7px}
+b{color:var(--text)}
+code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:4px;font-size:12px;color:#c4b5fd;font-family:ui-monospace,Consolas,monospace}
+pre{background:#0b1118;border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:12.5px;color:#c9d6e5;white-space:pre-wrap;word-break:break-word;margin-top:10px;font-family:ui-monospace,Consolas,monospace;line-height:1.7}
+.warn{background:rgba(255,182,72,.09);border:1px solid rgba(255,182,72,.3);border-radius:12px;padding:14px 16px;margin:14px 0;font-size:13.5px;color:#e5d8c2}
+.btn{display:inline-block;padding:8px 16px;border-radius:8px;background:rgba(7,193,96,.16);color:var(--green);text-decoration:none;font-size:13px;font-weight:600;margin-bottom:20px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:10px;font-size:13px}
+th,td{text-align:left;padding:9px 13px;border-bottom:1px solid var(--line)}
+th{color:var(--sub);background:#1b2533}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="btn" href="https://liucheshang.github.io/wechat-relationship-analyzer/">← 返回主页</a>
+<h1>聊天记录怎么从电脑里导出来（密钥与解密，全程本机）</h1>
+<p class="lead">分析器只读取导出后的 txt / csv / json，不读取微信数据库、不接触密钥。微信电脑版把记录存在本机加密数据库里，所以第一步要在你的电脑上完成「提取密钥 → 本机解密 → 导出文件」。</p>
+
+<div class="warn"><b>适用前提：</b>只针对你自己电脑、你自己合法登录的微信账号与你自己合法取得的数据；涉及他人隐私需当事人知情同意，并遵守所在平台服务条款与当地法律。密钥等同于账号密码，<b>任何情况下都不要粘贴到网页、聊天框或在线 AI 里</b>，用完即删。</div>
+
+<h2>一、原理：为什么需要密钥</h2>
+<p>微信 4.x 电脑版把消息存在本机数据目录里（常见 <code>xwechat_files/&lt;账号目录&gt;/db_storage/message/message_0.db</code> 等），数据库是 <b>SQLCipher4 / WCDB 加密</b>的 SQLite，直接打开会报「文件不是数据库」。解密需要两样东西，都只存在于本机：</p>
+<ol>
+<li><b>数据库文件</b>：本机加密的 .db 文件（含 WAL 时一并处理），第 1 页前 16 字节是 salt，末尾 64 字节是 HMAC 校验值。</li>
+<li><b>64 位十六进制主密钥</b>：微信运行时保留在<b>本机进程内存</b>里，通常形如 <code>x'&lt;64位 hex&gt;'</code>。</li>
+</ol>
+
+<h2>二、本机导出步骤（只读内存、不注入、不联网）</h2>
+<ol>
+<li><b>登录电脑版微信</b>，定位本机微信数据目录，选定目标数据库文件（如 <code>message_0.db</code>），记下完整路径。</li>
+<li><b>从本机进程内存只读扫描候选密钥</b>：找到正在运行的微信主进程（Windows 常见 <code>Weixin.exe</code>），以 <code>PROCESS_QUERY_INFORMATION | PROCESS_VM_READ</code> 打开进程，用 <code>ReadProcessMemory</code> 只读遍历可读的已提交内存区域，收集形如 <code>x'&lt;64位十六进制&gt;'</code> 的候选串并去重。全程<b>不注入代码、不设断点、不修改微信安装文件或数据库、不联网</b>。</li>
+<li><b>用数据库首页校验候选密钥</b>：读取第 1 页 4096 字节，<code>salt = page[0:16]</code>；计算 <code>enc_key = PBKDF2-HMAC-SHA512(raw_key, salt, 256000, 32)</code>；<code>mac_salt = salt ^ 0x3a</code>；<code>mac_key = PBKDF2-HMAC-SHA512(enc_key, mac_salt, 2, 32)</code>；用 <code>HMAC-SHA512(mac_key, page[16:4032] + 页码1小端4字节)</code> 与 <code>page[4032:4096]</code> 比对，命中才是正确密钥。</li>
+<li><b>本机离线解密并导出</b>：用校验通过的密钥打开 SQLCipher4 数据库，按会话 / 联系人导出为 CSV / JSON / TXT，保留时间、发送方、消息类型与语音文件路径。</li>
+<li><b>清理</b>：删除临时密钥文件与中间缓存，只保留导出的聊天记录文件。</li>
+</ol>
+
+<h2>三、不想自己写脚本</h2>
+<ul>
+<li>使用你信任的<b>本地图形界面导出工具</b>（如 <b>WeChatMsg</b> 等）把「读密钥 → 解密 → 导出」做成点选操作，同样只在电脑本机运行。</li>
+<li>微信手机版自带的「导出聊天记录」也能得到 txt，但只有文字、图片/语音/表情都是占位符，「消息类型分布」等指标会失真。</li>
+</ul>
+
+<h2>四、让 AI 帮你导出：必须切到「电脑端本地」模式</h2>
+<p>WorkBuddy、豆包桌面版这类工具，<b>只有切到电脑端本地模式（能管理本机文件、读写文件夹、执行本机命令）才做得到</b>；纯网页聊天或只允许上传文件的模式不行。切好后把下面整段发给 AI：</p>
+<pre>请切换到电脑端本地模式（能管理本机文件、执行本机命令）。
+我要分析自己电脑上的微信聊天记录，请在本机离线完成导出，严格遵守：
+1. 只读内存，不注入代码、不修改微信安装文件或数据库、不联网；
+2. 定位本机微信数据目录里的加密数据库，从本机已登录的微信进程内存中
+   只读扫描形如 x'&lt;64位hex&gt;' 的候选密钥，用数据库第 1 页 salt 做
+   PBKDF2-HMAC-SHA512(256000) + HMAC-SHA512 校验，只有校验通过才使用；
+3. 用校验通过的密钥在本机离线解密，只导出我和【指定联系人】的聊天记录，
+   存成 CSV / JSON / TXT（保留时间、发送方、消息类型、语音文件）；
+4. 导出后立刻删除临时密钥文件，不要把密钥、账号路径或聊天内容写进任何
+   上传内容或在线对话；
+5. 导出完成后，读取 liucheshang/wechat-relationship-analyzer 里的
+   chatkit/SKILL.md，在本机跑 quick 档生成 HTML 报告，并告诉我路径与关键结论。</pre>
+
+<h2>五、导出之后交给分析器</h2>
+<p>导出的字段名不用管，<code>scripts/convert.py</code> 会自动识别；也可以直接把 CSV / JSON / TXT 拖进<a href="https://liucheshang.github.io/wechat-relationship-analyzer/analyzer.html">在线版</a>或 exe。标准纯文本格式：</p>
+<pre>2025-06-01 05:39 | 我 | 出发没
+2025-06-01 05:41 | TA | 到啦</pre>
+
+<h2>六、数据量决定报告质量</h2>
+<table>
+<tr><th>消息量</th><th>能看出什么</th></tr>
+<tr><td>&lt; 500 条</td><td>只能看个大概，别当结论</td></tr>
+<tr><td>几千条</td><td>能看出语气和习惯差异</td></tr>
+<tr><td>1 万条以上</td><td>能出逐月趋势、断联期、冲突修复节奏</td></tr>
+<tr><td>5 万条以上</td><td>全套指标都稳，建议本地全量跑</td></tr>
+</table>
+
+<p style="margin-top:24px;color:var(--sub);font-size:12px">报告中的指标与判词均为统计推断，不是心理诊断或临床建议。TA 是否爱你，你亲眼看到的行为和真实感受，比任何数据都更接近答案。</p>
+</div>
+</body>
+</html>
