@@ -2,10 +2,6 @@
 
 > **导入你和 TA 的微信聊天记录，给感情做一次「全身体检」：看清 TA 在不在意你、感情温度有没有变、吵架卡在哪——全在本机运行、不上传，结果仅供参考。**
 
-**隐私承诺（可验证）**：在线版纯浏览器本地计算、刷新即清空（页面无任何上传请求，断网也能用）；本机版默认离线运行、不联网上传。提取密钥只在本机校验、用完即删。
-
-[在线试用（拖入文件）](https://liucheshang.github.io/wechat-relationship-analyzer/analyzer.html) · [下载本机版源码 ZIP](https://github.com/liucheshang/wechat-relationship-analyzer/archive/refs/heads/main.zip) · [导出与密钥说明](https://liucheshang.github.io/wechat-relationship-analyzer/export-guide.html)
-
 ## 是什么
 
 一份**对感情的全身体检报告**，也是一次**对这段感情的理性分析**：在电脑上把导出的 txt / csv / json 交给分析器，自动算出 12 章带数字和图表的报告，并附带「数据质量 · 置信度」评分。
@@ -55,7 +51,7 @@
 <summary>方式三 · 技术党版（点开看：Python 命令行全量跑法）</summary>
 
 1. 装 Python 3.9+（python.org 安装第一屏勾选 **Add Python to PATH**）。
-2. 下载上方源码 ZIP 解压，进入文件夹空白处 **Shift + 右键** 选「在终端中打开」（或地址栏输 `cmd` 回车）。
+2. [下载源码 ZIP](https://github.com/liucheshang/wechat-relationship-analyzer/archive/refs/heads/main.zip) 解压，进入文件夹空白处 **Shift + 右键** 选「在终端中打开」（或地址栏输 `cmd` 回车）。
 3. 复制回车（引号里换成导出的文件路径），跑完进 `out/my` 双击 **`report_quick.html`**：
 
    ```bash
@@ -71,6 +67,10 @@
 小提示：找不到 `python` 就换成 `py -3`；`--ctx` 支持 `0 / 5 / 10 / 50 / day`；`--anonymize` 真名脱敏；`--me` / `--her` 自定义显示名；进阶参数见 [`chatkit/README.md`](chatkit/README.md)。
 
 </details>
+
+**隐私承诺（可验证）**：在线版纯浏览器本地计算、刷新即清空（页面无任何上传请求，断网也能用）；本机版默认离线运行、不联网上传。提取密钥只在本机校验、用完即删。
+
+[在线试用（拖入文件）](https://liucheshang.github.io/wechat-relationship-analyzer/analyzer.html) · [下载本机版源码 ZIP](https://github.com/liucheshang/wechat-relationship-analyzer/archive/refs/heads/main.zip) · [导出与密钥说明](https://liucheshang.github.io/wechat-relationship-analyzer/export-guide.html)
 
 ## 数据来源与范围
 
