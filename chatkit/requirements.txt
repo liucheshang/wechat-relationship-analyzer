@@ -1,9 +1,0 @@
-# chatkit quick / voice(with voice_text) profiles: ZERO third-party dependencies.
-# Optional - only needed for NEW audio transcription (silk -> FunASR):
-funasr>=1.0
-modelscope>=1.0
-soxr>=0.5
-torch>=2.0
-# Optional - only needed for deep profile (7B semantics + vector index):
-numpy>=1.24
-sentence-transformers>=2.2
