@@ -77,10 +77,6 @@
 | 想查什么自己导成表格 | 输关键词，连前后 5 / 10 / 50 条或当天全部导 Excel |
 | 交给 AI 接着解读 | 内置口令，WorkBuddy、豆包电脑版等支持本地模式的电脑 AI 都能调用；真名可脱敏 |
 
-![报告首屏](https://liucheshang.github.io/wechat-relationship-analyzer/screenshot.png)
-
-*示例报告首屏（模拟数据）：综合健康分五维拆解 + KPI 总览 + 11 章图表分析。*
-
 ## 口径与说明
 
 - **默认档 `quick`**：纯 Python 标准库、不联网、不依赖 AI，固定规则算出每个数字和判词，断网结果一样，阈值全公开可复算。
@@ -97,7 +93,7 @@
 
 ## 快速链接
 
-[在线版](https://liucheshang.github.io/wechat-relationship-analyzer/analyzer.html) · [示例报告](https://liucheshang.github.io/wechat-relationship-analyzer/demo_report.html) · [导出与密钥说明](docs/export-guide.md) · [技能包 chatkit](chatkit/README.md) · [Releases 下载 exe](https://github.com/liucheshang/wechat-relationship-analyzer/releases)
+[在线版](https://liucheshang.github.io/wechat-relationship-analyzer/analyzer.html) · [导出与密钥说明](docs/export-guide.md) · [技能包 chatkit](chatkit/README.md) · [Releases 下载 exe](https://github.com/liucheshang/wechat-relationship-analyzer/releases)
 
 ## License
 
