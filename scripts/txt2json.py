@@ -11,21 +11,21 @@
 支持三种输入（自动识别）：
 
   A. 微信「导出聊天记录」风格
-        2024-09-19 22:03:04 暖木
+        2024-09-19 22:03:04 小明
         在吗
         2024-09-19 22:04:11 宝儿
         怎么了
 
   B. 一行一条风格（时间 + 人 + 冒号 + 内容）
-        2024-09-19 22:03:04 暖木: 在吗
+        2024-09-19 22:03:04 小明: 在吗
         2024-09-19 22:04:11 宝儿: 怎么了
 
   C. CSV（带表头，列名会智能识别）
         time,sender,content
-        2024-09-19 22:03:04,暖木,在吗
+        2024-09-19 22:03:04,小明,在吗
 
 用法：
-    python txt2json.py --src 记录.txt --out wechat_messages.json --me 暖木
+    python txt2json.py --src 记录.txt --out wechat_messages.json --me 小明
 """
 import argparse
 import csv

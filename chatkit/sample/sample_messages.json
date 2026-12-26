@@ -20,7 +20,7 @@
   {"ts": "2026-01-03 20:30", "sender": "A", "is_self": true, "content": "[语音8s·已转写] 明天如果好一点，我们再去打羽毛球，不着急", "msg_type": "34", "voice_text": "明天如果好一点，我们再去打羽毛球，不着急"},
   {"ts": "2026-01-04 11:00", "sender": "B", "is_self": false, "content": "今天好多了", "msg_type": "1"},
   {"ts": "2026-01-04 11:02", "sender": "A", "is_self": true, "content": "那就好，中午吃点热乎的", "msg_type": "1"},
-  {"ts": "2026-01-04 14:15", "sender": "B", "is_self": false, "content": "【排便日志】今天 1月4号 下午2点，喝水挺多，前天没拉，今天拉了，有点羊屎蛋", "msg_type": "1"},
+  {"ts": "2026-01-04 14:15", "sender": "B", "is_self": false, "content": "【排便日志】今天 1月4号 下午2点，喝水挺多，前天没记录，今天拉了，偏干", "msg_type": "1"},
   {"ts": "2026-01-04 14:18", "sender": "A", "is_self": true, "content": "是不是这两天菜吃少了", "msg_type": "1"},
   {"ts": "2026-01-04 14:20", "sender": "B", "is_self": false, "content": "可能吧，前天吃的泡面", "msg_type": "1"},
   {"ts": "2026-01-04 18:30", "sender": "A", "is_self": true, "content": "今晚去打羽毛球不", "msg_type": "1"},
