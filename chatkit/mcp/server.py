@@ -156,8 +156,8 @@ def self_test():
     for name, args in [
         ("chatkit_doctor", {}),
         ("chatkit_run", {"in": "sample/sample_messages.json", "out": "out/mcp_test", "json": True}),
-        ("chatkit_search", {"q": "排便", "out": "out/mcp_test", "ctx": "5"}),
-        ("chatkit_export", {"q": "排便", "out": "out/mcp_test", "ctx": "5"}),
+        ("chatkit_search", {"q": "周末", "out": "out/mcp_test", "ctx": "5"}),
+        ("chatkit_export", {"q": "周末", "out": "out/mcp_test", "ctx": "5"}),
     ]:
         r = call_tool(name, args)
         print("[%s] %s" % ("PASS" if not r["isError"] else "FAIL", name))

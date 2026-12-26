@@ -25,7 +25,7 @@ version: "1.1"
 ```bash
 python chatkit.py doctor
 python chatkit.py run --profile quick --in sample/sample_messages.json --out out/demo
-python chatkit.py export --q "排便" --ctx 5 --out out/demo
+python chatkit.py export --q "关键词" --ctx 5 --out out/demo
 ```
 
 Windows 用户若不懂命令行：把聊天记录文件直接拖到 `一键分析.bat` 上即可自动出报告；详细步骤见 `新手三步上手.txt`，给 AI 的现成话术见 `给AI的口令.txt`。
@@ -44,7 +44,7 @@ Windows 用户若不懂命令行：把聊天记录文件直接拖到 `一键分�
 | 建独立 FTS5/向量索引并混合检索 | `python chatkit.py index build --in <目录>/standard_messages.json --out <目录>/index`；`index search --index-dir <目录>/index --q "关键词" --ctx day --k all` |
 | 7B 语义定性（枚举+编号回填） | `python chatkit.py semantic --in <目录>/standard_messages.json --out <目录>/semantic --task conflict`（先 `--dry-run` 生成切片） |
 | 查某个词并看前后 N 条 | `python chatkit.py search --q "关键词" --ctx 5 --out <目录>` |
-| 复制成 Excel 做专题统计（排便/生理期/羽毛球等） | `python chatkit.py export --q "关键词" --ctx 10 --out <目录> --file out/专题.tsv` |
+| 复制成 Excel 做专题统计（任意自定义关键词） | `python chatkit.py export --q "关键词" --ctx 10 --out <目录> --file out/专题.tsv` |
 | 语义近似检索（换词也能找到） | `python chatkit.py search --q "关键词" --mode semantic --out <目录>` |
 | 通过 MCP 接入其他 AI 工具 | 见 `mcp/README.md`，5 个工具 `chatkit_doctor/ingest/run/search/export` |
 | 交付前/CI 一键回归 | `python ci_check.py`（10 项，全用脱敏样例，离线） |

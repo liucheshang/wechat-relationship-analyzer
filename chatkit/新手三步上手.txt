@@ -21,12 +21,12 @@ chatkit 新手三步上手（完全不用懂命令行）
 
 【第 3 步：看报告 / 导专题表格】
 报告是单个 HTML 文件，双击就能看，也可以发给 WorkBuddy / 豆包让它帮你解读。
-想把「排便日志 / 生理期 / 羽毛球」等专题导成 Excel：
+想把你自己关心的某类记录导成 Excel（比如某个词、某个习惯、某类安排）：
   打开命令行进入 chatkit 文件夹，执行：
-  python chatkit.py export --q "排便" --ctx 5 --out out\run_最新目录 --file out\专题.tsv
+  python chatkit.py export --q "你的关键词" --ctx 5 --out out\run_最新目录 --file out\关键词.tsv
   然后把 .tsv 用 Excel 打开即可（TSV 就是制表符分隔的表格）。
 更省事的做法：直接把这句发给 WorkBuddy：
-  「帮我用 chatkit 导出 out\run_xxx 里含‘排便’的消息，前后 5 条，存成 out\排便专题.tsv」
+  「帮我用 chatkit 导出 out\run_xxx 里含‘你的关键词’的消息，前后 5 条，存成 out\关键词.tsv」
 
 【如果想让 AI 直接帮你跑】
 打开「给AI的口令.txt」，把对应那一段复制给 WorkBuddy 或豆包。

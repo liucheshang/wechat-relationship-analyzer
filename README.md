@@ -1,6 +1,6 @@
 # WeChat Relationship Analyzer
 
-> **把聊天记录，变成看得懂的答案。** 给一份导出的聊天记录，自动算出关系健康分、冲突修复节奏、断联时间线与情绪变化；还能把「排便日志 / 生理期 / 羽毛球」这类专题连同前后对话一键导成 Excel，并交给 AI 继续深挖。
+> **把聊天记录，变成看得懂的答案。** 给一份导出的聊天记录，自动算出关系健康分、冲突修复节奏、断联时间线与情绪变化；还能按任意关键词把相关消息连同前后对话一键导成 Excel，并交给 AI 继续深挖。
 
 **隐私零泄露**：所有分析都在你自己电脑上跑，聊天记录不上传任何服务器。
 
@@ -16,7 +16,7 @@
 
 1. **导出**：用你信任的导出工具把聊天记录导成 `.txt / .csv / .json`（本工具只做分析，不做解密）。
 2. **分析**：双击 exe 把文件拖进窗口；或打开在线版；或把文件拖到 `chatkit/一键分析.bat` 上松开。
-3. **深入**：浏览器打开带图表的报告；想统计「排便 / 生理期 / 羽毛球」等专题，把文件与 `chatkit/SKILL.md` 交给 WorkBuddy，或先导出 TSV 再发给豆包解读。
+3. **深入**：浏览器打开带图表的报告；想按任意关键词统计相关消息和上下文，把文件与 `chatkit/SKILL.md` 交给 WorkBuddy，或先导出 TSV 再发给豆包解读。
 
 ![报告首屏](https://liucheshang.github.io/wechat-relationship-analyzer/screenshot.png)
 
@@ -158,7 +158,7 @@
 cd chatkit
 python chatkit.py doctor
 python chatkit.py run --profile quick --in sample/sample_messages.json --out out/demo
-python chatkit.py export --q "排便" --ctx 5 --out out/demo --file out/demo/专题.tsv
+python chatkit.py export --q "关键词" --ctx 5 --out out/demo --file out/demo/专题.tsv
 ```
 
 - **三档口径**：`quick` 纯代码不含语音 / `voice` 含语音转写（已有 `voice_text` 时同样零依赖） / `deep` 参数化 FTS5+向量索引与本地 7B 语义层（缺依赖自动降级，不阻断）。

@@ -121,7 +121,7 @@ footer a{color:var(--blue)}
     <div class="pill"><span class="dot"></span> 100% 本机离线 · 零第三方依赖 · 开源可审计</div>
     <h1>把聊天记录，变成<em>看得懂的答案</em></h1>
     <p class="lead">给一份导出的聊天记录，自动算出关系健康分、冲突修复节奏、断联时间线、话题与情绪变化；
-      还能把「排便日志 / 生理期 / 羽毛球」这类专题连同上下文一键导成 Excel，并交给 AI 继续深挖。</p>
+      还能按任意关键词把相关消息连同上下文一键导成 Excel，并交给 AI 继续深挖。</p>
     <div class="actions">
       <a class="btn btn-primary" href="analyzer.html">立即在线试用 →</a>
       <a class="btn btn-ghost" href="demo_report.html">看示例报告</a>
@@ -240,7 +240,7 @@ footer a{color:var(--blue)}
       <div class="tabpane" id="topic">
         <span class="demo-note">以下为虚构演示数据 · 关键词 + 上下文导出的 TSV，可直接粘贴进 Excel</span>
         <div class="toolbar">
-          <span class="chip on">关键词：排便 / 便秘</span>
+          <span class="chip on">关键词：周末</span>
           <span class="chip">上下文：前后 5 条</span>
           <span class="chip">也可选 10 / 50 / 当天全部</span>
           <button class="btn btn-primary btn-sm" onclick="copyText(tsvText)">一键复制表格</button>
@@ -248,17 +248,17 @@ footer a{color:var(--blue)}
         <table>
           <thead><tr><th>日期</th><th>时间</th><th>说话人</th><th>标记</th><th>内容</th></tr></thead>
           <tbody>
-            <tr><td>2026-01-01</td><td>12:25</td><td>B</td><td>上下文</td><td class="ctx">今天中午吃的清淡</td></tr>
-            <tr><td>2026-01-01</td><td>12:30</td><td>B</td><td>命中</td><td class="hit">【排便日志】喝了两杯水，没吃辣，拉了，正常</td></tr>
-            <tr><td>2026-01-01</td><td>12:31</td><td>A</td><td>上下文</td><td class="ctx">好，坚持记下来就好</td></tr>
-            <tr><td>2026-01-02</td><td>13:20</td><td>B</td><td>命中</td><td class="hit">拉屎日志，昨天吃的清淡，今天稍微有点干</td></tr>
-            <tr><td>2026-01-05</td><td>20:15</td><td>A</td><td>上下文</td><td class="ctx">[语音·已转写] 记得多买点青菜</td></tr>
+            <tr><td>2026-01-01</td><td>18:40</td><td>A</td><td>命中</td><td class="hit">周末有空去逛逛公园吗</td></tr>
+            <tr><td>2026-01-01</td><td>18:42</td><td>B</td><td>上下文</td><td class="ctx">去呀，正好晒晒太阳</td></tr>
+            <tr><td>2026-01-01</td><td>20:15</td><td>A</td><td>上下文</td><td class="ctx">[语音·已转写] 这周过得挺快，周末可以早点出发</td></tr>
+            <tr><td>2026-01-03</td><td>15:10</td><td>B</td><td>命中</td><td class="hit">周末的行程要不要提前列一下</td></tr>
+            <tr><td>2026-01-05</td><td>12:05</td><td>B</td><td>上下文</td><td class="ctx">这周的安排挺满的，周末反而最轻松</td></tr>
           </tbody>
         </table>
         <div class="insight">
           <h4>为什么这个特别有用</h4>
-          <p>把「排便 / 生理期 / 羽毛球 / 睡眠 / 加班」这类零散记录连同前后对话一起拉出来，
-            按日期排序粘进 Excel，就能看规律、找诱因（比如辣食、喝水、作息），不用在几万条消息里手动翻找。</p>
+          <p>把任何你自己关心的关键词连同前后对话一起拉出来，
+            按日期排序粘进 Excel，就能看时间线与规律，不用在几万条消息里手动翻找；关键词由你决定，工具不预设任何主题。</p>
         </div>
       </div>
 
@@ -268,7 +268,7 @@ footer a{color:var(--blue)}
         <div class="prompt" id="p1">请先阅读 &lt;chatkit 文件夹&gt;\SKILL.md，严格按里面的命令与口径帮我操作。
 我要分析的聊天记录文件是：【把文件拖进来】
 先 doctor 自检，再跑 quick 档生成 HTML 报告，最后告诉我报告路径和关键结论。
-如果要导出专题（排便、生理期、羽毛球），按 SKILL.md 的 export 命令输出 TSV，
+如果要导出某个关键词相关的记录，按 SKILL.md 的 export 命令输出 TSV，
 上下文范围我指定为前后 5 条 / 10 条 / 50 条 / 当天全部。
 全程只在本机运行，不要上传任何聊天记录或密钥。</div>
         <div class="toolbar"><button class="btn btn-primary btn-sm" onclick="copyId('p1')">复制 WorkBuddy 口令</button></div>
@@ -305,7 +305,7 @@ footer a{color:var(--blue)}
         <div class="num">3</div>
         <h4>导出专题 / 交给 AI</h4>
         <p>按关键词连同前后上下文导出 TSV，或直接把 SKILL.md 与文件交给 AI 接力。</p>
-        <div class="cmd"><code>python chatkit.py export --q "排便" --ctx 5</code><button class="btn btn-ghost btn-sm" onclick="copyText('python chatkit.py export --q \"排便\" --ctx 5')">复制</button></div>
+        <div class="cmd"><code>python chatkit.py export --q "关键词" --ctx 5</code><button class="btn btn-ghost btn-sm" onclick="copyText('python chatkit.py export --q \"关键词\" --ctx 5')">复制</button></div>
       </div>
     </div>
   </section>
@@ -359,11 +359,11 @@ footer a{color:var(--blue)}
 <script>
 var tsvText = [
   '日期\t时间\t说话人\t标记\t内容',
-  '2026-01-01\t12:25\tB\t上下文\t今天中午吃的清淡',
-  '2026-01-01\t12:30\tB\t命中\t【排便日志】喝了两杯水，没吃辣，拉了，正常',
-  '2026-01-01\t12:31\tA\t上下文\t好，坚持记下来就好',
-  '2026-01-02\t13:20\tB\t命中\t拉屎日志，昨天吃的清淡，今天稍微有点干',
-  '2026-01-05\t20:15\tA\t上下文\t[语音·已转写] 记得多买点青菜'
+  '2026-01-01\t18:40\tA\t命中\t周末有空去逛逛公园吗',
+  '2026-01-01\t18:42\tB\t上下文\t去呀，正好晒晒太阳',
+  '2026-01-01\t20:15\tA\t上下文\t[语音·已转写] 这周过得挺快，周末可以早点出发',
+  '2026-01-03\t15:10\tB\t命中\t周末的行程要不要提前列一下',
+  '2026-01-05\t12:05\tB\t上下文\t这周的安排挺满的，周末反而最轻松'
 ].join('\n');
 function toast(msg){
   var t=document.getElementById('toast'); t.textContent=msg||'已复制'; t.classList.add('show');

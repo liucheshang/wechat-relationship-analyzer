@@ -20,7 +20,7 @@ python chatkit.py doctor
 python chatkit.py run --profile quick --in sample/sample_messages.json --out out/demo
 
 # 3. 专题检索 + 导出到 Excel
-python chatkit.py export --q "排便" --ctx 5 --out out/demo --file out/demo/排便专题.tsv
+python chatkit.py export --q "关键词" --ctx 5 --out out/demo --file out/demo/关键词.tsv
 ```
 
 Windows 用户可直接双击 `chatkit.bat`；带参数示例：`chatkit.bat run --profile quick --in "<你的聊天记录.json>"`。
@@ -50,7 +50,7 @@ python chatkit.py run --profile quick --in "你的聊天记录.json" --out "输�
 
 ```bash
 python chatkit.py run --profile deep --execute --in sample/sample_messages.json --out out/demo_deep
-python chatkit.py index search --index-dir out/demo_deep/index --q "排便" --ctx day --k all
+python chatkit.py index search --index-dir out/demo_deep/index --q "关键词" --ctx day --k all
 python chatkit.py semantic --in out/demo_deep/standard_messages.json --out out/demo_deep/semantic --task conflict --dry-run
 python chatkit.py asr --audio-dir <silk目录> --out out/demo_deep/transcripts.jsonl --dry-run
 ```

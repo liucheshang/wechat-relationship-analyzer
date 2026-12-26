@@ -9,8 +9,8 @@ chatkit —— 聊天记录提取与分析 · 可复刻单入口（纯 Python �
   python chatkit.py doctor
   python chatkit.py run --profile quick --in <聊天记录文件> --out <输出目录>
   python chatkit.py run --profile voice --in <含语音转写的文件>
-  python chatkit.py search --q "排便日志" --ctx 5
-  python chatkit.py export --q "排便日志" --ctx 10 > records.tsv
+  python chatkit.py search --q "关键词" --ctx 5
+  python chatkit.py export --q "关键词" --ctx 10 > records.tsv
 
 所有路径均相对本脚本所在目录或 --out 指定目录；不读取密钥、不联网。
 """
@@ -401,7 +401,7 @@ def _deep_help(out_dir):
         "   python chatkit.py semantic --in <标准消息.json> --out <工作目录>/semantic --task conflict",
         "4. 向量/全文索引与混合检索：",
         "   python chatkit.py index build --in <标准消息.json> --out <工作目录>/index",
-        "   python chatkit.py index search --index-dir <工作目录>/index --q \"排便\" --ctx 5",
+        "   python chatkit.py index search --index-dir <工作目录>/index --q \"关键词\" --ctx 5",
         "",
         "口径红线：纯代码 / 7B 语义 / 含语音三套结果分别落盘，不混算、不互相覆盖。",
         "隐私红线：密钥、真实聊天记录、生产报告绝不提交到公开仓库。",

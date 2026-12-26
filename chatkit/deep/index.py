@@ -4,8 +4,8 @@
 用法：
   python chatkit.py index build --in out/demo/standard_messages.json --out out/demo/index
   python chatkit.py index build --in ... --out ... --no-vector   # 纯 FTS，零第三方依赖
-  python chatkit.py index search --index-dir out/demo/index --q "排便" --ctx 5
-  python chatkit.py index export --index-dir out/demo/index --q "排便" --ctx 5 --file out/demo/专题.tsv
+  python chatkit.py index search --index-dir out/demo/index --q "关键词" --ctx 5
+  python chatkit.py index export --index-dir out/demo/index --q "关键词" --ctx 5 --file out/demo/专题.tsv
 
 口径：独立输出目录，绝不覆盖任何历史索引。FTS 使用 unicode61 + 字符 bigram，
 中文无需分词器；向量为可选增强（默认 BAAI/bge-small-zh-v1.5），混合检索用 RRF 融合。

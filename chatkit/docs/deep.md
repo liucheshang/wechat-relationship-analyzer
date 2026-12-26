@@ -29,8 +29,8 @@ python chatkit.py asr --audio-dir <silk目录> --out <out>/transcripts.jsonl \
 
 # 2. 混合索引与检索
 python chatkit.py index build --in <out>/standard_messages.json --out <out>/index
-python chatkit.py index search --index-dir <out>/index --q "排便" --ctx day --k all
-python chatkit.py index export --index-dir <out>/index --q "排便" --ctx 5 --file <out>/专题.tsv
+python chatkit.py index search --index-dir <out>/index --q "关键词" --ctx day --k all
+python chatkit.py index export --index-dir <out>/index --q "关键词" --ctx 5 --file <out>/专题.tsv
 
 # 3. 7B 语义定性（枚举 + Q 编号回填防幻觉）
 python chatkit.py semantic --in <out>/standard_messages.json --out <out>/semantic --task conflict --dry-run
