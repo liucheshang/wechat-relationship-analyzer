@@ -4,9 +4,8 @@
 
 ## 不懂代码？交给电脑上的本地 AI 帮你跑
 
-1. 请在**电脑**上操作（推荐 Windows 电脑 + 电脑版微信），先用可信导出工具把微信记录导出成 `.txt / .csv / .json`。
-2. 打开电脑上的本地 AI 工具（WorkBuddy、豆包电脑版，或其他支持本地模式的桌面 AI），切到**「电脑端本地」模式**。
-3. 把 `给AI的口令.txt` 或仓库根目录的 `小白把这段发给AI.txt` 发给 AI，让 AI 按下面命令调用，无需手动双击 bat。
+1. 请在**电脑**上操作（推荐 Windows 电脑 + 电脑版微信）。导出微信记录推荐在 **WorkBuddy** 里切到**「电脑端本地」模式**按提示词执行，导出为 `.txt / .csv / .json`。
+2. 把 `给AI的口令.txt` 或仓库根目录的 `小白把这段发给AI.txt` 发给 AI，让 AI 按下面的 Python 命令调用；后续分析解读也可交给豆包电脑版等支持本地模式的桌面 AI。
 
 ## 5 分钟上手
 
@@ -21,7 +20,7 @@ python chatkit.py run --profile quick --in sample/sample_messages.json --out out
 python chatkit.py export --q "关键词" --ctx 5 --out out/demo --file out/demo/关键词.tsv
 ```
 
-Windows 用户可直接双击 `chatkit.bat`；带参数示例：`chatkit.bat run --profile quick --in "<你的聊天记录.json>"`。
+Windows 若提示找不到 `python`，把命令里的 `python` 换成 `py -3`；路径含空格请加英文双引号。
 
 ## 换用自己的数据
 

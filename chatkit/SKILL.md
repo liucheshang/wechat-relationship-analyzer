@@ -28,8 +28,7 @@ python chatkit.py run --profile quick --in sample/sample_messages.json --out out
 python chatkit.py export --q "关键词" --ctx 5 --out out/demo
 ```
 
-Windows 用户若不懂命令行：把聊天记录文件直接拖到 `一键分析.bat` 上即可自动出报告；详细步骤见 `新手三步上手.txt`，给 AI 的现成话术见 `给AI的口令.txt`。
-`chatkit.bat` 为命令行双击入口（如 `chatkit.bat run --profile quick --in <文件>`）。
+统一通过 `python chatkit.py`（Windows 找不到 `python` 时用 `py -3`）调用下面命令；给 AI 的现成话术见 `给AI的口令.txt`。
 
 ## 2. 意图 → 命令决策表
 
@@ -66,8 +65,7 @@ Windows 用户若不懂命令行：把聊天记录文件直接拖到 `一键分�
 chatkit/
 ├── SKILL.md              ← 你正在读：给 AI 的说明书
 ├── chatkit.py            ← 唯一入口（纯标准库）
-├── chatkit.bat           ← Windows 双击入口
-├── engine/               ← 10 章纯标准库分析引擎 + 模板 + 离线图表库
+├── engine/               ← 12 章纯标准库分析引擎 + 模板 + 离线图表库
 ├── deep/                 ← 参数化 deep 链路：asr.py / index.py / semantic.py
 ├── mcp/                  ← MCP 薄封装（5 工具 + 路径沙箱 + 配置示例）
 ├── ci_check.py           ← 10 项离线回归自检

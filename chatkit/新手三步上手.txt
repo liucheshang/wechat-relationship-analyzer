@@ -12,18 +12,18 @@ chatkit 新手三步上手（完全不用懂命令行）
     本机离线解密步骤，以及「必须切到电脑端本地模式」的现成导出口令）。
   - 不想折腾：用你信任的本机图形界面导出工具（如 WeChatMsg）导出成
     .txt / .csv / .json，放到任意文件夹；全程只在本机运行，密钥不上传、用完即删。
-  - 用 WorkBuddy / 豆包桌面版时，务必先切换到「电脑端本地」模式
-    （能管理本机文件、执行本机命令），再让 AI 按导出说明操作。
+  - 导出微信记录推荐在电脑上打开 WorkBuddy，切换到「电脑端本地」模式
+    （能管理本机文件、执行本机命令），按 docs/export-guide.md 的提示词执行。
 最省事的标准 txt 格式（一行一条）：
 2025-06-01 05:39 | 我 | 出发没
 2025-06-01 05:41 | TA | 到啦
 如果是 csv / json / 微信自带导出的 txt，也能直接丢给它，字段会自动认。
 
-【第 2 步：把文件拖到「一键分析.bat」上】
-打开 chatkit 文件夹，把聊天记录文件用鼠标拖到「一键分析.bat」图标上松开。
-（也可以双击 bat，再按提示输入文件路径。）
-它会自动跑完，并用浏览器打开报告 report_quick.html。
-如果提示找不到 Python：去 python.org 安装 Python 3.9+，安装时勾选 "Add Python to PATH"。
+【第 2 步：运行分析命令生成报告】
+在电脑上安装 Python 3.9+（安装时勾选 "Add Python to PATH"），打开命令行进入 chatkit 文件夹，执行：
+  python chatkit.py run --profile quick --in "聊天记录文件路径" --out out/my
+（Windows 若提示找不到 python，把 python 换成 py -3。）
+跑完会在 out/my 里生成 report_quick.html，用浏览器打开就能看。
 
 【第 3 步：看报告 / 导专题表格】
 报告是单个 HTML 文件，双击就能看，也可以发给 WorkBuddy / 豆包让它帮你解读。
