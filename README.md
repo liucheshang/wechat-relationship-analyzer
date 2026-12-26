@@ -43,20 +43,31 @@
 2. 把 [`小白把这段发给AI.txt`](小白把这段发给AI.txt) 发给 WorkBuddy，把里面【联系人昵称】改成对方名字，让它在你电脑本机完成导出。
 3. **后续分析解读更灵活**：把 [`小白把这段发给AI.txt`](小白把这段发给AI.txt) 直接发给 AI，或者**复制里面的文字**发过去都可以（已导出的聊天记录文件一起发给 AI），让它调用 `chatkit` 出报告、解读数字。可用 **WorkBuddy、豆包电脑版、Codex、Claude Code 等 AI 电脑端软件**——只要开启能读写本机文件、执行本机命令的模式（如本地模式 / Agent 模式）即可。
 
-### 技术党 / 全量与复刻：Python 本机运行
+### 技术党 / 想自己跑、自己改：跟着三步做
 
-先在本机电脑导出 `.txt / .csv / .json`（**推荐用 WorkBuddy 按提示词导出**，或用可信图形工具），下载源码后在仓库根目录运行（Python 3.9+）：
+1. **装 Python、放好文件**：去 python.org 下载安装 **Python 3.9 以上**（安装第一屏务必勾选 **Add Python to PATH**）；把导出的 txt / csv / json 放到好找的地方（比如桌面）。
+2. **下载源码、打开命令行**：在 GitHub 点绿色 **Code → Download ZIP** 下载并解压；进入解压后的文件夹，在空白处 **Shift + 右键** 选「在此处打开 PowerShell」或「在终端中打开」（也可以在地址栏输入 `cmd` 回车）。
+3. **复制下面这行回车**（把引号里换成你的聊天记录文件路径）：
+
+   ```bash
+   python chatkit/chatkit.py run --profile quick --in "这里换成你的文件路径.txt" --out out/my
+   ```
+
+   跑完后，在文件夹里找到新出现的 `out/my` 文件夹，双击里面的 **`report_quick.html`** 就能看完整报告。
+
+**想单独查某类对话、导成表格（可选）**：把「关键词」换成你想查的词运行：
 
 ```bash
-python chatkit/chatkit.py doctor
-python chatkit/chatkit.py run --profile quick --in "聊天记录.json" --out out/my
-python chatkit/chatkit.py export --q "关键词" --ctx 5 --out out/my --file out/my/专题.tsv
+python chatkit/chatkit.py export --q "关键词" --ctx 5 --out out/my --file out/my/结果.tsv
 ```
 
-- 输出在 `out/my/report_quick.html`（浏览器打开）和 `专题.tsv`（直接复制或导入 Excel，制表符分隔）。
-- Windows 若提示找不到 `python`，换成 `py -3`；路径含空格加英文双引号。
-- `--ctx` 支持 `0 / 5 / 10 / 50 / day`（当天全部）；`--me 昵称 --her 昵称` 指定显示名；`--anonymize` 脱敏真名。
-- 可选本机深度档：`python chatkit/chatkit.py run --profile deep --execute --in "聊天记录.json" --out out/deep`（语音转写 / 向量 / 7B 语义，缺依赖自动降级），或接入 `chatkit/mcp`；词表、阈值、指标全开源可改。
+在 `out/my` 里找到 `结果.tsv`，用 Excel 打开即可。
+
+**几句看得懂的小提示**：
+- `--ctx 5` 是多带前后各 5 条上下文（可改 `10`、`50`，`day` 表示当天全部）。
+- 如果提示找不到 `python`，把命令开头的 `python` 改成 `py -3` 再试；路径里有空格也没关系（命令里已加英文双引号）。
+- 想保护隐私把真名换成「我 / TA」就在命令末尾加 `--anonymize`；想自定义双方显示名加 `--me "你的昵称" --her "TA的昵称"`。
+- 想改词表、加指标、跑本机语音转写或本地 7B 语义：看 [`chatkit/README.md`](chatkit/README.md) 和 [`chatkit/SKILL.md`](chatkit/SKILL.md) 里的进阶说明。
 
 > 导出细节与提示词见 [导出与密钥说明](docs/export-guide.md)。
 

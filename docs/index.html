@@ -41,6 +41,7 @@ td.a { color: #b9c8d8; }
 .tag-blue { background: rgba(91,141,239,.16); color: #7fb0ff; }
 .box ol { margin-left: 19px; font-size: 13px; color: #b9c8d8; }
 .box li { margin-bottom: 7px; }
+.mini-note { margin-top: 8px; font-size: 12px; color: #93a5ba; line-height: 1.75; }
 .sub-h { font-size: 15px; font-weight: 700; color: #e9eef4; margin: 20px 0 10px; }
 .sub-h:first-of-type { margin-top: 4px; }
 pre.cmd { background: #0b1118; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: 9px 11px; font-size: 11.5px; color: #c4b5fd; white-space: pre-wrap; word-break: break-all; margin: 6px 0; font-family: ui-monospace, Consolas, monospace; line-height: 1.6; }
@@ -131,17 +132,19 @@ code { background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 4px; 
         </ol>
       </div>
       <div class="box">
-        <span class="tag tag-blue">技术党 / 全量与复刻</span>
-        <h3>Python 本机运行，参数全开放</h3>
+        <span class="tag tag-blue">技术党 / 想自己跑、自己改</span>
+        <h3>跟着三步做，只需复制命令</h3>
         <ol>
-          <li>在电脑本机导出聊天记录（<b>推荐用 WorkBuddy 按提示词导出</b>，或用可信的图形导出工具），得到 txt / csv / json。</li>
-          <li>装好 Python 3.9+ 并下载源码后，在仓库目录执行：
-            <pre class="cmd">python chatkit/chatkit.py doctor
-python chatkit/chatkit.py run --profile quick --in "聊天记录.json" --out out/my
-python chatkit/chatkit.py export --q "关键词" --ctx 5 --out out/my --file out/my/专题.tsv</pre>
-            Windows 找不到 <code>python</code> 时改用 <code>py -3</code>；<code>--ctx</code> 支持 <code>0/5/10/50/day</code>，TSV 可直接粘贴进 Excel。</li>
-          <li>可选本机语音转写与 7B 语义（<code>--profile deep --execute</code>）或 MCP 接口；词表、阈值、指标全部开源可改。</li>
+          <li><b>装 Python、放好文件</b>：去 python.org 下载安装 <b>Python 3.9 以上</b>（安装第一屏务必勾选 <b>Add Python to PATH</b>）；把导出的 txt / csv / json 放到好找的地方（比如桌面）。</li>
+          <li><b>下载源码、打开黑窗口</b>：在 GitHub 点绿色 Code → Download ZIP 下载并解压；进入解压后的文件夹，在空白处 <b>Shift + 右键</b>选「在此处打开 PowerShell」或「在终端中打开」（也可以在地址栏输入 <code>cmd</code> 回车）。</li>
+          <li><b>复制下面这行回车</b>（把引号里换成你的聊天记录文件路径）：
+            <pre class="cmd">python chatkit/chatkit.py run --profile quick --in "这里换成你的文件路径.txt" --out out/my</pre>
+            跑完后，在文件夹里找到新出现的 <code>out/my</code> 文件夹，双击里面的 <b><code>report_quick.html</code></b> 就能看完整报告。</li>
+          <li><b>想单独查某类对话（可选）</b>：把「关键词」换成你想查的词运行，结果存成表格文件：
+            <pre class="cmd">python chatkit/chatkit.py export --q "关键词" --ctx 5 --out out/my --file out/my/结果.tsv</pre>
+            在 <code>out/my</code> 里找到 <code>结果.tsv</code>，用 Excel 打开即可。</li>
         </ol>
+        <div class="mini-note">小提示：<code>--ctx 5</code> 是多带前后各 5 条上下文（可改 10、50）；如果提示找不到 <code>python</code>，把命令开头的 <code>python</code> 改成 <code>py -3</code> 再试。想改词表、加指标或跑语音转写 / 本地 7B 语义，进阶说明看仓库里的 <code>chatkit/README.md</code>。</div>
       </div>
     </div>
     <div class="tip">
