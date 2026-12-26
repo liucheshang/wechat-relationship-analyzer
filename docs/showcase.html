@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>聊天记录关系分析器 · 本机关系体检 + 关键词上下文导出 + AI 接力</title>
+<title>聊天记录关系分析器 · 拖进来，自动出报告</title>
 <style>
 :root{
   --bg:#0b1017; --panel:#141c27; --panel2:#1b2533; --line:rgba(255,255,255,.09);
@@ -23,7 +23,7 @@ code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:rgba(
 .hero:before{content:"";position:absolute;left:50%;top:-180px;width:760px;height:420px;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(7,193,96,.16),transparent 70%);pointer-events:none}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 15px;border-radius:99px;background:rgba(7,193,96,.12);border:1px solid rgba(7,193,96,.3);color:#5ee0a0;font-size:13px;font-weight:600;margin-bottom:22px}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
-.hero h1{font-size:clamp(23px,3.2vw,36px);line-height:1.45;font-weight:800;letter-spacing:-.01em;margin-bottom:18px;max-width:940px;margin-left:auto;margin-right:auto}
+.hero h1{font-size:clamp(30px,5vw,52px);line-height:1.28;font-weight:800;letter-spacing:-.02em;margin-bottom:16px}
 .hero h1 em{font-style:normal;color:var(--green)}
 .hero .lead{font-size:17px;color:var(--sub);max-width:680px;margin:0 auto 30px}
 .hero .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:28px}
@@ -119,18 +119,18 @@ footer a{color:var(--blue)}
 <div class="wrap">
   <section class="hero">
     <div class="pill"><span class="dot"></span> 100% 本机离线 · 零第三方依赖 · 开源可审计</div>
-    <h1>把导出的微信聊天记录拖进来，<em>本机算出关系健康分、冲突修复、断联与情绪曲线</em>，按任意关键词连同前后对话一键导成 Excel、交给 AI 继续深挖——全程离线，不上传一条消息。</h1>
-    <p class="lead">可选语音转写、向量检索与本地 7B 语义定性；网页、免安装 exe、chatkit 技能包三种用法，不会命令行也能拖文件即用。</p>
+    <h1>拖进聊天记录，<em>自动出关系报告</em>，想查什么一键导成表格，全在本机不上传。</h1>
+    <p class="lead">不用敲命令；想把报告或表格发给 AI 继续看，直接发就行。</p>
     <div class="actions">
       <a class="btn btn-primary" href="analyzer.html">立即在线试用 →</a>
       <a class="btn btn-ghost" href="demo_report.html">看示例报告</a>
       <a class="btn btn-ghost" href="https://github.com/liucheshang/wechat-relationship-analyzer">GitHub 仓库</a>
     </div>
     <div class="trust">
-      <span><b>33 项</b>可复算指标</span>
+      <span><b>拖文件</b>就能用</span>
       <span><b>不上传</b>任何聊天内容</span>
-      <span><b>10 万条</b>约 24 秒跑完</span>
-      <span><b>可交给</b>WorkBuddy / 豆包接力分析</span>
+      <span><b>几万条</b>几十秒跑完</span>
+      <span><b>报告可发给</b>AI 继续看</span>
     </div>
   </section>
 
