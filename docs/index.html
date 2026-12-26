@@ -6,86 +6,107 @@
 <title>微信聊天记录关系分析器</title>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body { background: #0e1318; color: #e9eef4; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; line-height: 1.7; min-height: 100vh; }
-.wrap { max-width: 900px; margin: 0 auto; padding: 60px 24px; }
-.header { text-align: center; margin-bottom: 48px; }
-.header h1 { font-size: 32px; font-weight: 700; margin-bottom: 12px; }
-.header p { color: #8fa1b4; font-size: 15px; }
-.badge { display: inline-block; margin-top: 16px; padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; background: rgba(7,193,96,0.14); color: #07c160; }
-.list { display: grid; gap: 20px; }
-.card { display: block; background: #151d26; border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 28px; text-decoration: none; color: inherit; transition: border-color .2s, transform .2s; }
-.card:hover { border-color: #5b8def; transform: translateY(-2px); }
-.card .tag { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-bottom: 14px; }
-.tag-blue  { background: rgba(91,141,239,0.16);  color: #5b8def; }
-.tag-pink  { background: rgba(240,98,146,0.16);  color: #f06292; }
-.tag-gold  { background: rgba(255,182,72,0.16);  color: #ffb648; }
-.tag-green { background: rgba(7,193,96,0.16);    color: #07c160; }
-.card h2 { font-size: 22px; margin-bottom: 8px; }
-.card .desc { color: #8fa1b4; font-size: 14px; margin-bottom: 16px; }
-.card .metrics { display: flex; gap: 24px; flex-wrap: wrap; }
-.card .metric { font-size: 13px; color: #8fa1b4; }
-.card .metric b { color: #e9eef4; font-size: 16px; display: block; }
-.steps { background: #151d26; border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 24px 28px; margin-top: 20px; }
-.steps h3 { font-size: 17px; margin-bottom: 14px; color: #ffb648; }
-.steps ol { margin-left: 20px; color: #c9d3de; font-size: 14px; }
-.steps li { margin-bottom: 8px; }
-.steps code { background: rgba(255,255,255,.08); padding: 2px 8px; border-radius: 4px; font-size: 13px; color: #a78bfa; }
-.foot { text-align: center; margin-top: 56px; color: #8fa1b4; font-size: 13px; }
-.foot a { color: #a78bfa; text-decoration: none; }
+body { background: #0e1318; color: #e9eef4; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 960px; margin: 0 auto; padding: 44px 24px 60px; }
+.header { text-align: center; margin-bottom: 30px; }
+.header h1 { font-size: clamp(24px, 3.4vw, 32px); font-weight: 800; margin-bottom: 10px; }
+.header p { color: #9fb1c4; font-size: 15px; max-width: 780px; margin: 0 auto; }
+.badge { display: inline-block; margin-top: 14px; padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; background: rgba(7,193,96,0.14); color: #5ee0a0; }
+.actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+.btn { display: inline-block; padding: 10px 18px; border-radius: 9px; font-size: 14px; font-weight: 600; text-decoration: none; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); color: inherit; }
+.btn-primary { background: #07c160; color: #06160d; border: 0; }
+.btn:hover { transform: translateY(-2px); }
+.kicker { font-size: 12px; letter-spacing: .12em; color: #5ee0a0; font-weight: 700; margin-bottom: 4px; }
+h2.sec-title { font-size: 21px; font-weight: 800; margin: 34px 0 14px; }
+table { width: 100%; border-collapse: collapse; background: #151d26; border: 1px solid rgba(255,255,255,.09); border-radius: 14px; overflow: hidden; font-size: 14px; }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,.08); vertical-align: top; }
+th { background: #1b2533; color: #93a5ba; font-size: 13px; font-weight: 600; }
+tr.grp td { background: rgba(7,193,96,.10); color: #5ee0a0; font-weight: 800; font-size: 13px; padding: 9px 16px; }
+tr:last-child td { border-bottom: 0; }
+td.q { width: 240px; font-weight: 700; color: #e9eef4; }
+td.a { color: #b9c8d8; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+.box { background: #151d26; border: 1px solid rgba(255,255,255,.09); border-radius: 14px; padding: 18px 20px; }
+.box h3 { font-size: 16px; margin-bottom: 6px; }
+.box p { font-size: 13px; color: #b9c8d8; }
+.box b { color: #e9eef4; }
+pre { background: #0d141d; border: 1px solid rgba(255,255,255,.08); border-radius: 8px; padding: 10px 12px; font-size: 12px; color: #b8d3ec; margin-top: 10px; white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, Consolas, monospace; }
+.tip { background: rgba(255,182,72,.08); border: 1px solid rgba(255,182,72,.28); border-radius: 14px; padding: 18px 20px; margin-top: 14px; font-size: 13px; color: #c9d3de; }
+.tip h3 { font-size: 15px; color: #ffb648; margin-bottom: 6px; }
+.tip a { color: #5ee0a0; }
+.foot { text-align: center; margin-top: 34px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.08); color: #7f92a7; font-size: 12px; }
+.foot a { color: #5b8def; text-decoration: none; }
+@media(max-width:720px){
+  .wrap{padding:30px 16px 44px}
+  .two{grid-template-columns:1fr}
+  td.q{width:auto}
+  table,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tr{border-bottom:1px solid rgba(255,255,255,.08);padding:10px 0}
+  td{border:0;padding:4px 14px}
+  tr.grp td{padding:9px 14px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
+
 <div class="header">
-<h1>微信聊天记录 · 关系分析器</h1>
-<p>根据你在电脑上导出的微信聊天记录，自动生成两人的关系状况与情感分析报告：统计、心理学指标、感情趋势一次给全，全在本机运行、不上传，结果仅供参考。</p>
-<span class="badge">全部在本地运行 · 聊天记录不上传</span>
+  <h1>微信聊天记录 · 关系分析器</h1>
+  <p>根据你在电脑上导出的微信聊天记录，自动生成两人的关系状况与情感分析报告：统计、心理学指标、感情趋势一次给全，全在本机运行、不上传，结果仅供参考。</p>
+  <span class="badge">全部在本机运行 · 聊天记录不上传</span>
+  <div class="actions">
+    <a class="btn btn-primary" href="analyzer.html">打开网页直接试用 →</a>
+    <a class="btn" href="demo_report.html">看示例报告</a>
+    <a class="btn" href="https://github.com/liucheshang/wechat-relationship-analyzer">下载源码 / exe</a>
+  </div>
 </div>
 
-<div class="list">
-<a class="card" href="showcase.html" style="border-color:rgba(7,193,96,.45)">
-<span class="tag tag-green">从这里开始 · 3 分钟看懂</span>
-<h2>产品介绍页：能做什么、怎么选、怎么用</h2>
-<p class="desc">用可视化方式一次性讲清三种入口、实际产出示例（关系报告 / 专题 Excel 表 / AI 协作口令）、隐私边界与三步上手。第一次来建议先看这个。</p>
-</a>
+<div class="kicker">它能干什么</div>
+<h2 class="sec-title" style="margin-top:4px">三类功能，一张表看懂</h2>
+<table>
+  <thead><tr><th>能干什么事</th><th>具体给你什么</th></tr></thead>
+  <tbody>
+    <tr class="grp"><td colspan="2">第一类 · 直接数出来的（表面统计）</td></tr>
+    <tr><td class="q">谁聊得多、聊得勤不勤</td><td class="a">总条数、每天多少条、两人各占多少</td></tr>
+    <tr><td class="q">谁先开口、谁回得慢</td><td class="a">谁先找谁、谁收尾、平均多久回、连发次数</td></tr>
+    <tr><td class="q">什么时候聊、什么时候吵</td><td class="a">按小时、周几、月份、具体日期看高峰，对照节日</td></tr>
+    <tr><td class="q">多久没联系、都在发什么</td><td class="a">整年日历图看空白天；图片/语音/红包/表情/常用词各多少</td></tr>
 
-<a class="card" href="analyzer.html">
-<span class="tag tag-blue">在线版</span>
-<h2>直接分析（打开就能用）</h2>
-<p class="desc">上传聊天记录 txt / CSV / JSON，浏览器里当场出报告。超过 1 万条会自动均匀采样 1 万条做快速分析。数据不离开你的电脑。</p>
-</a>
+    <tr class="grp"><td colspan="2">第二类 · 心理学参考指标（有依据的量化）</td></tr>
+    <tr><td class="q">关系健康分</td><td class="a">0~100 分，拆成情绪、冲突、相处方式等 5 项</td></tr>
+    <tr><td class="q">情绪正负面比例</td><td class="a">积极话 ÷ 消极话，看正反馈够不够</td></tr>
+    <tr><td class="q">吵架会不会伤人</td><td class="a">批评、防御、蔑视、筑墙各出现多少次</td></tr>
+    <tr><td class="q">不安时怎么反应、吵完怎么和好</td><td class="a">追问还是躲开、谁先低头、冷多久、修复率变化</td></tr>
 
-<a class="card" href="demo_report.html">
-<span class="tag tag-pink">示例报告</span>
-<h2>看看报告长什么样</h2>
-<p class="desc">一份用<strong>模拟数据</strong>生成的完整报告（11 章、25 张图），展示分析维度和图表样式。数据不是任何人的真实聊天记录。</p>
-<div class="metrics">
-<div class="metric"><b>19,460</b>总消息数</div>
-<div class="metric"><b>57%</b>TA主动开场</div>
-<div class="metric"><b>2.9 : 1</b>Gottman比率</div>
-<div class="metric"><b>42天</b>最长断联</div>
+    <tr class="grp"><td colspan="2">第三类 · 附加功能（自己查、交给 AI 接着看）</td></tr>
+    <tr><td class="q">语音也能一起算</td><td class="a">可选本机把语音转成文字再分析，不转也能直接跑</td></tr>
+    <tr><td class="q">想查什么自己导成表格</td><td class="a">输关键词，连前后 5 / 10 / 50 条或当天全部导 Excel</td></tr>
+    <tr><td class="q">交给 AI 接着解读</td><td class="a">内置口令，WorkBuddy / 豆包电脑版可直接调用；真名可脱敏</td></tr>
+  </tbody>
+</table>
+
+<div class="kicker" style="margin-top:32px">怎么用</div>
+<h2 class="sec-title" style="margin-top:4px">两条路，挑一条</h2>
+<div class="two">
+  <div class="box">
+    <h3>自己下载来用</h3>
+    <p>下载 exe 双击拖入文件，或下载源码跑 <code>一键分析.bat</code>，浏览器自动打开报告。断网也能用。</p>
+  </div>
+  <div class="box">
+    <h3>让 AI 直接用</h3>
+    <p>装 <b>WorkBuddy</b> 或 <b>豆包桌面版</b>，切到<b>「电脑端本地」模式</b>（能管本机文件、跑本机命令），把口令发给它，让它调用本项目的 <code>chatkit</code> 并分析你导出的记录。</p>
+  </div>
 </div>
-</a>
-</div>
 
-<div class="steps">
-<h3>要全量、要更深，用本地版</h3>
-<ol>
-<li>下载仓库里的 <code>scripts/analyze.py</code> 和 <code>scripts/report_template.html</code></li>
-<li>如果记录是 CSV / JSON，先跑 <code>python convert.py 导出文件.json 聊天记录.txt</code></li>
-<li>跑 <code>python analyze.py 聊天记录.txt 报告.html</code></li>
-<li>浏览器打开生成的 HTML</li>
-</ol>
-<p style="margin-top:12px;color:#8fa1b4;font-size:13px">纯 Python 标准库，不用装任何依赖，不联网。</p>
+<div class="tip">
+  <h3>第一步：先把聊天记录从电脑里导出来</h3>
+  微信电脑版的记录存在本机加密数据库里，需要先在本机取出密钥、离线解密再导出。原理很简单：只读内存找密钥，用数据库首页校验对了才用，解密导出后立刻删掉密钥，全程不联网、不上传。不想自己动手，可用本机导出工具，或在<b>电脑端本地模式</b>下让 AI 按 <a href="export-guide.md">导出与密钥说明</a> 帮你做。
 </div>
 
 <div class="foot">
-<p>GitHub 上的导出工具五花八门，字段名不用管，转换脚本会自动认。</p>
-<p style="margin-top:8px">
-<a href="https://github.com/liucheshang/wechat-relationship-analyzer">项目主页 / 源码</a>
-&nbsp;·&nbsp;
-<a href="https://github.com/liucheshang/wechat-relationship-analyzer/blob/main/README.md">使用说明</a>
-</p>
+  所有计算都在你自己的电脑或浏览器里完成 · 示例数据均为虚构 · 本报告为统计推断，不是心理诊断<br>
+  <a href="https://github.com/liucheshang/wechat-relationship-analyzer">项目主页 / 源码</a> · <a href="export-guide.md">导出与密钥说明</a> · <a href="showcase.html">详细版功能表</a>
 </div>
 </div>
 </body>
