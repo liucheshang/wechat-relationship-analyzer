@@ -112,43 +112,53 @@ code { background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 4px; 
 
   <section class="block">
     <div class="kicker">怎么用</div>
-    <h2 class="sec-title">在线体验人人可用，深度分析在电脑本机完成</h2>
-    <div class="box" style="margin-bottom:14px;border-color:rgba(7,193,96,.35)">
-      <span class="tag tag-green">在线体验 · 小白和专业人士都能用</span>
-      <h3>打开网页拖进文件就出报告</h3>
+    <h2 class="sec-title">分两步走：先提取，再分析</h2>
+
+    <div class="box" style="border-color:rgba(7,193,96,.35)">
+      <span class="tag tag-green">第一步 · 提取聊天记录（在电脑上做）</span>
+      <h3>先把微信聊天记录导出来，拿到一个文件</h3>
       <ol>
-        <li>电脑浏览器打开 <a href="https://liucheshang.github.io/wechat-relationship-analyzer/analyzer.html" style="color:#5ee0a0">在线版</a>，把导出的 txt / csv / json 拖进去即可，<b>不用装任何软件</b>，数据只在浏览器本地计算、刷新即清空——小白上手快，专业人士也能用来快速查看。</li>
-        <li>唯一限制：超过 <b>1 万条</b>会自动均匀抽样 1 万条。要全量消息、语音转写或表格导出，用下面的本机方式。</li>
+        <li><b>在电脑上操作</b>：记录存在电脑版微信的加密数据库里，手机端很难提取。请先在电脑上登录你的微信。</li>
+        <li><b>推荐用 WorkBuddy 按提示词导出</b>：WorkBuddy 与微信同属腾讯生态（微信同系），在本机处理微信文件更顺手。电脑上装好 WorkBuddy，切到 <b>「电脑端本地」模式</b>（能管理本机文件、执行命令），把 <code>小白把这段发给AI.txt</code> 发给它、改好里面的【联系人昵称】，它就会在本机只读内存校验密钥、离线解密并导出。</li>
+        <li><b>也可以不用 AI</b>：用你信任的本地图形导出工具，导出与某个人的聊天记录为 txt / csv / json。</li>
+      </ol>
+      <div class="mini-note">密钥只读内存校验、离线解密，不上传、用完即删。细节见 <a href="https://liucheshang.github.io/wechat-relationship-analyzer/export-guide.html" style="color:#5ee0a0">导出与密钥说明</a>。</div>
+    </div>
+
+    <div class="sub-h" style="font-size:16px;margin:20px 0 10px">第二步 · 分析聊天记录 —— 拿上面导出的文件，下面三种方式任选一种：</div>
+
+    <div class="box" style="margin-bottom:12px">
+      <span class="tag tag-green">方式一 · 在线网页版</span>
+      <h3>最省事，小白和专业人士都能用</h3>
+      <ol>
+        <li>电脑浏览器打开 <a href="https://liucheshang.github.io/wechat-relationship-analyzer/analyzer.html" style="color:#5ee0a0">在线版</a>，把导出的 txt / csv / json 拖进去就出报告，<b>不用装任何软件</b>，数据只在浏览器本地计算、刷新即清空。</li>
+        <li>唯一限制：超过 <b>1 万条</b>会自动均匀抽样 1 万条。要全量消息、语音转写或表格导出，用下面两种本机方式。</li>
       </ol>
     </div>
-    <div class="two">
-      <div class="box">
-        <span class="tag tag-green">小白 / 交给 AI 做</span>
-        <h3>导出用 WorkBuddy，分析多款本地 AI 都行</h3>
-        <ol>
-          <li><b>导出微信聊天记录，建议统一用 WorkBuddy 按提示词执行</b>：WorkBuddy 与微信同属腾讯生态（微信同系），在本机处理微信文件更顺手。电脑装好 WorkBuddy，切到 <b>「电脑端本地」模式</b>（能管理本机文件、执行命令）。</li>
-          <li>把本项目的 <code>小白把这段发给AI.txt</code> 发给 WorkBuddy，改好里面的【联系人昵称】，让它在你电脑本机完成导出。</li>
-          <li><b>后续分析解读更灵活</b>：直接把 <code>小白把这段发给AI.txt</code> 拖给 AI，或者复制里面的文字发过去都可以（已经导出好的聊天记录文件也一起发给它）。可用 <b>WorkBuddy、豆包电脑版、Codex、Claude Code 等 AI 电脑端软件</b>，只要开启能读写本机文件、执行命令的模式（如本地模式 / Agent 模式）即可。</li>
-        </ol>
-      </div>
-      <div class="box">
-        <span class="tag tag-blue">技术党 / 想自己跑、自己改</span>
-        <h3>跟着三步做，只需复制命令</h3>
-        <ol>
-          <li><b>装 Python、放好文件</b>：去 python.org 下载安装 <b>Python 3.9 以上</b>（安装第一屏务必勾选 <b>Add Python to PATH</b>）；把导出的 txt / csv / json 放到好找的地方（比如桌面）。</li>
-          <li><b>下载源码、打开黑窗口</b>：在 GitHub 点绿色 Code → Download ZIP 下载并解压；进入解压后的文件夹，在空白处 <b>Shift + 右键</b>选「在此处打开 PowerShell」或「在终端中打开」（也可以在地址栏输入 <code>cmd</code> 回车）。</li>
-          <li><b>复制下面这行回车</b>（把引号里换成你的聊天记录文件路径）：
-            <pre class="cmd">python chatkit/chatkit.py run --profile quick --in "这里换成你的文件路径.txt" --out out/my</pre>
-            跑完后，在文件夹里找到新出现的 <code>out/my</code> 文件夹，双击里面的 <b><code>report_quick.html</code></b> 就能看完整报告。</li>
-          <li><b>想单独查某类对话（可选）</b>：把「关键词」换成你想查的词运行，结果存成表格文件：
-            <pre class="cmd">python chatkit/chatkit.py export --q "关键词" --ctx 5 --out out/my --file out/my/结果.tsv</pre>
-            在 <code>out/my</code> 里找到 <code>结果.tsv</code>，用 Excel 打开即可。</li>
-        </ol>
-        <div class="mini-note">小提示：<code>--ctx 5</code> 是多带前后各 5 条上下文（可改 10、50）；如果提示找不到 <code>python</code>，把命令开头的 <code>python</code> 改成 <code>py -3</code> 再试。想改词表、加指标或跑语音转写 / 本地 7B 语义，进阶说明看仓库里的 <code>chatkit/README.md</code>。</div>
-      </div>
+
+    <div class="box" style="margin-bottom:12px">
+      <span class="tag tag-green">方式二 · 小白结合 AI 版</span>
+      <h3>不用碰代码，让 AI 全量跑完再讲给你听</h3>
+      <ol>
+        <li>把 <code>小白把这段发给AI.txt</code> 发给 AI（直接拖文件或复制文字都行），同时把第一步导出的聊天记录文件一起发给它。</li>
+        <li>可用 <b>WorkBuddy、豆包电脑版、Codex、Claude Code 等 AI 电脑端软件</b>（开启能读写本机文件、执行命令的本地 / Agent 模式）。AI 会在你电脑上全量分析、打开报告并用大白话解读；后续想追问或查某类对话，直接跟 AI 说，让它导成 Excel 表格。</li>
+      </ol>
     </div>
-    <div class="tip">
-      导出都在<b>电脑本机</b>完成（密钥只读内存校验、离线解密，密钥不上传、用完删除）。细节与提示词见 <a href="https://liucheshang.github.io/wechat-relationship-analyzer/export-guide.html">导出与密钥说明</a>。
+
+    <div class="box">
+      <span class="tag tag-blue">方式三 · 技术党版</span>
+      <h3>自己用 Python 跑全量、改源码</h3>
+      <ol>
+        <li><b>装 Python</b>：去 python.org 下载安装 <b>Python 3.9 以上</b>（安装第一屏务必勾选 <b>Add Python to PATH</b>）。</li>
+        <li><b>下载源码、打开终端</b>：GitHub 点绿色 Code → Download ZIP 下载并解压；进入解压后的文件夹，在空白处 <b>Shift + 右键</b> 选「在终端中打开」（也可在文件夹地址栏输入 <code>cmd</code> 回车）。</li>
+        <li><b>复制下面这行回车</b>（把引号里换成第一步导出的文件路径）：
+          <pre class="cmd">python chatkit/chatkit.py run --profile quick --in "这里换成导出的文件路径.txt" --out out/my</pre>
+          跑完后进入新出现的 <code>out/my</code> 文件夹，双击 <b><code>report_quick.html</code></b> 就能看完整报告（全量计算）。</li>
+        <li><b>想单独查某类对话（可选）</b>：把「关键词」换成你想查的词运行，结果存成表格文件：
+          <pre class="cmd">python chatkit/chatkit.py export --q "关键词" --ctx 5 --out out/my --file out/my/结果.tsv</pre>
+          在 <code>out/my</code> 里找到 <code>结果.tsv</code>，用 Excel 打开即可。</li>
+      </ol>
+      <div class="mini-note">小提示：找不到 <code>python</code> 就换成 <code>py -3</code>；<code>--ctx 5</code> 是多带前后各 5 条上下文（可改 10、50、day）；想改词表、加指标、跑语音转写或本地 7B，看仓库里的 <code>chatkit/README.md</code>。</div>
     </div>
   </section>
 
