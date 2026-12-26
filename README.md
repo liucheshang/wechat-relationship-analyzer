@@ -1,8 +1,22 @@
 # WeChat Relationship Analyzer
 
-用心理学指标分析你和一个人的微信聊天记录，输出一份深度报告。
+> **把聊天记录，变成看得懂的答案。** 给一份导出的聊天记录，自动算出关系健康分、冲突修复节奏、断联时间线与情绪变化；还能把「排便日志 / 生理期 / 羽毛球」这类专题连同前后对话一键导成 Excel，并交给 AI 继续深挖。
 
 **隐私零泄露**：所有分析都在你自己电脑上跑，聊天记录不上传任何服务器。
+
+| 你想做什么 | 直接点这里 |
+|---|---|
+| **第一次来，3 分钟看懂全部能力** | [产品介绍页 · 可视化演示](https://liucheshang.github.io/wechat-relationship-analyzer/showcase.html) |
+| 不想装东西，打开网页拖文件 | [在线版](https://liucheshang.github.io/wechat-relationship-analyzer/analyzer.html) |
+| 先看报告长什么样 | [示例报告（模拟数据）](https://liucheshang.github.io/wechat-relationship-analyzer/demo_report.html) |
+| 让 WorkBuddy / 豆包一起分析 | [chatkit 技能包](chatkit/README.md) · [给 AI 的现成口令](chatkit/给AI的口令.txt) |
+| 免安装图形界面 | [Releases 下载 exe](https://github.com/liucheshang/wechat-relationship-analyzer/releases) |
+
+## 最快三步（不用学命令）
+
+1. **导出**：用你信任的导出工具把聊天记录导成 `.txt / .csv / .json`（本工具只做分析，不做解密）。
+2. **分析**：双击 exe 把文件拖进窗口；或打开在线版；或把文件拖到 `chatkit/一键分析.bat` 上松开。
+3. **深入**：浏览器打开带图表的报告；想统计「排便 / 生理期 / 羽毛球」等专题，把文件与 `chatkit/SKILL.md` 交给 WorkBuddy，或先导出 TSV 再发给豆包解读。
 
 ![报告首屏](https://liucheshang.github.io/wechat-relationship-analyzer/screenshot.png)
 
@@ -136,7 +150,9 @@
 
 ## 一键复刻技能包 `chatkit/`（给 AI / 别人直接用）
 
-仓库内 `chatkit/` 是**自包含、零第三方依赖、可整包复制**的技能入口。任何 AI 工具或任何人拿到这个文件夹，先读 `SKILL.md`，再执行三条命令即可复刻「导入 → 归一化 → 分析 → 检索 → 导出」：
+仓库内 `chatkit/` 是**自包含、零第三方依赖、可整包复制**的技能入口。**不会命令行也没关系**：把聊天记录文件直接拖到 `chatkit/一键分析.bat` 上松开，浏览器会自动打开报告；详细步骤见 [`新手三步上手.txt`](chatkit/新手三步上手.txt)。
+
+任何人或任何 AI 工具拿到这个文件夹，先读 `SKILL.md`，再执行三条命令即可复刻「导入 → 归一化 → 分析 → 检索 → 导出」：
 
 ```bash
 cd chatkit
@@ -148,6 +164,7 @@ python chatkit.py export --q "排便" --ctx 5 --out out/demo --file out/demo/专
 - **三档口径**：`quick` 纯代码不含语音 / `voice` 含语音转写（已有 `voice_text` 时同样零依赖） / `deep` 参数化 FTS5+向量索引与本地 7B 语义层（缺依赖自动降级，不阻断）。
 - **可选深度链路**：`chatkit.py asr / index / semantic`，全部路径、模型、主机参数化，不含账号或盘符硬编码；详见 `chatkit/docs/deep.md`。
 - **MCP 接口**：`chatkit/mcp/server.py` 暴露 `chatkit_doctor / ingest / run / search / export` 5 个工具，带路径沙箱；配置见 `chatkit/mcp/README.md`。
+- **给 AI 的现成口令**：[`给AI的口令.txt`](chatkit/给AI的口令.txt) 内含 WorkBuddy 全自动版、豆包往返版、转交别人版三段可直接复制的话术。
 - **CI 自检**：`python chatkit.py` 所在目录执行 `python ci_check.py`，10 项离线回归全用虚构样例；GitHub Actions 见 `.github/workflows/chatkit.yml`。
 - **隐私**：`chatkit/out/` 已加入 `.gitignore`，包内只有虚构样例，无真实聊天记录、密钥或账号标识。
 

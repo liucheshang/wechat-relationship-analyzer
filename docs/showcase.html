@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>聊天记录关系分析器 · 把聊天记录变成看得懂的答案</title>
+<style>
+:root{
+  --bg:#0b1017; --panel:#141c27; --panel2:#1b2533; --line:rgba(255,255,255,.09);
+  --text:#eaf0f7; --sub:#93a5ba; --green:#07c160; --blue:#5b8def; --gold:#ffb648; --purple:#a78bfa; --pink:#f06292;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:rgba(255,255,255,.07);padding:2px 7px;border-radius:5px;font-size:13px;color:#c9d7ea}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:10px;font-size:15px;font-weight:600;transition:transform .18s,opacity .18s;cursor:pointer;border:0}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--green);color:#06160d}
+.btn-ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line)}
+.btn-sm{padding:7px 13px;font-size:13px;border-radius:7px}
+.hero{padding:72px 0 56px;text-align:center;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;left:50%;top:-180px;width:760px;height:420px;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(7,193,96,.16),transparent 70%);pointer-events:none}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 15px;border-radius:99px;background:rgba(7,193,96,.12);border:1px solid rgba(7,193,96,.3);color:#5ee0a0;font-size:13px;font-weight:600;margin-bottom:22px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.hero h1{font-size:clamp(30px,5vw,52px);line-height:1.22;font-weight:800;letter-spacing:-.02em;margin-bottom:18px}
+.hero h1 em{font-style:normal;color:var(--green)}
+.hero .lead{font-size:17px;color:var(--sub);max-width:680px;margin:0 auto 30px}
+.hero .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:28px}
+.trust{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--sub)}
+.trust span{display:inline-flex;align-items:center;gap:6px}
+.trust b{color:var(--text);font-weight:600}
+.sec{padding:52px 0}
+.sec-head{text-align:center;margin-bottom:32px}
+.sec-head .kicker{font-size:12px;letter-spacing:.14em;color:var(--green);font-weight:700;margin-bottom:8px}
+.sec-head h2{font-size:28px;font-weight:700;margin-bottom:8px}
+.sec-head p{color:var(--sub);font-size:15px}
+.flow{display:grid;grid-template-columns:1fr auto 1.25fr auto 1fr;gap:12px;align-items:stretch;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px}
+.flow-box{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:18px}
+.flow-box .tag{font-size:11px;font-weight:700;letter-spacing:.08em;margin-bottom:6px}
+.flow-box h3{font-size:16px;margin-bottom:6px}
+.flow-box p{font-size:13px;color:var(--sub)}
+.flow-arrow{display:flex;align-items:center;color:var(--green);font-size:22px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px;display:flex;flex-direction:column;transition:border-color .2s,transform .2s}
+.card:hover{border-color:rgba(7,193,96,.45);transform:translateY(-3px)}
+.card.featured{border-color:rgba(7,193,96,.55);background:linear-gradient(180deg,rgba(7,193,96,.09),var(--panel) 45%)}
+.card .badge{display:inline-block;align-self:flex-start;padding:4px 11px;border-radius:99px;font-size:12px;font-weight:700;margin-bottom:14px}
+.b-green{background:rgba(7,193,96,.16);color:#5ee0a0}
+.b-blue{background:rgba(91,141,239,.16);color:#8eb0ff}
+.b-purple{background:rgba(167,139,250,.16);color:#c4b0ff}
+.card h3{font-size:20px;margin-bottom:8px}
+.card .who{font-size:13px;color:var(--sub);margin-bottom:16px}
+.card ul{list-style:none;font-size:14px;color:#c9d6e5;flex:1}
+.card li{padding:6px 0 6px 20px;position:relative}
+.card li:before{content:"";position:absolute;left:2px;top:14px;width:6px;height:6px;border-radius:50%;background:var(--green)}
+.card .foot{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--sub)}
+.card .foot a{color:var(--green);font-weight:600}
+.demo{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.tabs{display:flex;gap:4px;padding:12px 16px;background:var(--panel2);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{padding:9px 18px;border-radius:9px;border:0;background:transparent;color:var(--sub);font-size:14px;font-weight:600;cursor:pointer}
+.tab.active{background:rgba(7,193,96,.16);color:#5ee0a0}
+.tabpane{display:none;padding:28px}
+.tabpane.active{display:block}
+.demo-note{font-size:12px;color:var(--sub);margin-bottom:18px;padding:7px 12px;background:rgba(255,182,72,.08);border:1px solid rgba(255,182,72,.22);border-radius:8px;display:inline-block}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:18px}
+.kpi .lbl{font-size:12px;color:var(--sub);margin-bottom:6px}
+.kpi .val{font-size:30px;font-weight:800;line-height:1.2}
+.kpi .sub{font-size:12px;color:var(--sub);margin-top:4px}
+.v-green{color:var(--green)} .v-gold{color:var(--gold)} .v-blue{color:var(--blue)} .v-purple{color:var(--purple)}
+.insight{margin-top:20px;border-radius:12px;padding:18px 20px;background:var(--panel2);border-left:3px solid var(--green)}
+.insight h4{font-size:14px;color:var(--green);margin-bottom:8px}
+.insight p{font-size:14px;color:#c9d6e5}
+.insight .src{font-size:12px;color:var(--sub);margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--sub);font-weight:600;background:var(--panel2)}
+td.hit{background:rgba(7,193,96,.09);color:#c9f7dd}
+td.ctx{color:var(--sub)}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0 10px}
+.chip{padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);font-size:12px;color:var(--sub)}
+.chip.on{border-color:rgba(7,193,96,.5);color:#5ee0a0;background:rgba(7,193,96,.1)}
+.prompt{background:#0d141d;border:1px solid var(--line);border-radius:12px;padding:18px;font-size:13px;color:#c9d6e5;white-space:pre-wrap;line-height:1.75;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.step .num{width:34px;height:34px;border-radius:10px;background:rgba(7,193,96,.16);color:var(--green);font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.step h4{font-size:16px;margin-bottom:8px}
+.step p{font-size:13px;color:var(--sub);margin-bottom:12px}
+.cmd{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0d141d;border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+.cmd code{border:0;background:none;padding:0;font-size:12px;color:#8ee6b8;overflow-x:auto;white-space:nowrap}
+.cmp{width:100%;border-collapse:collapse;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.cmp th,.cmp td{padding:14px 18px;border-bottom:1px solid var(--line)}
+.cmp th{background:var(--panel2);color:var(--sub);font-size:13px}
+.cmp tr:last-child td{border-bottom:0}
+.cmp td:first-child{font-weight:600;color:var(--text)}
+.good{color:#5ee0a0;font-weight:600}
+.privacy{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.pcard h4{font-size:15px;margin-bottom:6px;color:var(--green)}
+.pcard p{font-size:13px;color:var(--sub)}
+.cta{text-align:center;padding:56px 0 70px;background:var(--panel);border:1px solid var(--line);border-radius:20px;margin-bottom:40px}
+.cta h2{font-size:26px;margin-bottom:10px}
+.cta p{color:var(--sub);font-size:15px;margin-bottom:24px}
+.cta .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+footer{text-align:center;color:var(--sub);font-size:12px;padding:28px 0 48px;border-top:1px solid var(--line)}
+footer a{color:var(--blue)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--green);color:#06160d;padding:9px 18px;border-radius:9px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+@media(max-width:820px){
+  .flow{grid-template-columns:1fr;gap:8px}.flow-arrow{justify-content:center;transform:rotate(90deg)}
+  .cards,.steps,.privacy{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}
+  table{display:block;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="pill"><span class="dot"></span> 100% 本机离线 · 零第三方依赖 · 开源可审计</div>
+    <h1>把聊天记录，变成<em>看得懂的答案</em></h1>
+    <p class="lead">给一份导出的聊天记录，自动算出关系健康分、冲突修复节奏、断联时间线、话题与情绪变化；
+      还能把「排便日志 / 生理期 / 羽毛球」这类专题连同上下文一键导成 Excel，并交给 AI 继续深挖。</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="analyzer.html">立即在线试用 →</a>
+      <a class="btn btn-ghost" href="demo_report.html">看示例报告</a>
+      <a class="btn btn-ghost" href="https://github.com/liucheshang/wechat-relationship-analyzer">GitHub 仓库</a>
+    </div>
+    <div class="trust">
+      <span><b>33 项</b>可复算指标</span>
+      <span><b>不上传</b>任何聊天内容</span>
+      <span><b>10 万条</b>约 24 秒跑完</span>
+      <span><b>可交给</b>WorkBuddy / 豆包接力分析</span>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <div class="kicker">一句话看懂原理</div>
+      <h2>你只管给文件，剩下的全在本机算</h2>
+      <p>不是把聊天记录发给 AI 瞎猜，而是先用固定公式算准数字，再让 AI 基于数字做判断。</p>
+    </div>
+    <div class="flow">
+      <div class="flow-box" style="border-top:2px solid var(--blue)">
+        <div class="tag" style="color:var(--blue)">输入</div>
+        <h3>一份导出的记录</h3>
+        <p>txt / csv / json 都认，时间、说话人、内容自动对齐；语音转写可按字段并入。</p>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box" style="border-top:2px solid var(--green)">
+        <div class="tag" style="color:var(--green)">本机计算</div>
+        <h3>纯代码 + 可选深度层</h3>
+        <p>33 项心理学与统计指标；可选向量检索、专题上下文导出、本地 7B 语义定性。</p>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box" style="border-top:2px solid var(--gold)">
+        <div class="tag" style="color:var(--gold)">产出</div>
+        <h3>报告 + 表格 + AI 交接</h3>
+        <p>带图表的 HTML 报告、可贴进 Excel 的 TSV、以及给 AI 的口径与数字依据。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <div class="kicker">选一种适合你的方式</div>
+      <h2>三种入口，从「拖一下」到「AI 深度协作」</h2>
+      <p>不需要按顺序学，挑一个直接用。</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <span class="badge b-green">最省事</span>
+        <h3>双击 exe，拖文件进窗口</h3>
+        <p class="who">适合：不想装 Python、只想看一份报告的人</p>
+        <ul>
+          <li>到 Releases 下载单文件 exe</li>
+          <li>把聊天记录拖进窗口，点「开始分析」</li>
+          <li>自动打开带图表的完整报告</li>
+          <li>完全离线，不联网不上传</li>
+        </ul>
+        <div class="foot"><a href="https://github.com/liucheshang/wechat-relationship-analyzer/releases">去 Releases 下载 →</a></div>
+      </div>
+      <div class="card">
+        <span class="badge b-blue">免安装</span>
+        <h3>打开网页，直接拖进去</h3>
+        <p class="who">适合：临时看一眼、手机/任意电脑都能用</p>
+        <ul>
+          <li>点上方「立即在线试用」</li>
+          <li>拖入 txt 文件，浏览器本地计算</li>
+          <li>数据不离开浏览器，刷新即清空</li>
+          <li>大数据自动均匀采样，覆盖全时段</li>
+        </ul>
+        <div class="foot"><a href="analyzer.html">打开在线版 →</a></div>
+      </div>
+      <div class="card featured">
+        <span class="badge b-purple">最强大 · 可复刻</span>
+        <h3>chatkit 技能包，交给 AI 一起分析</h3>
+        <p class="who">适合：想做专题统计、反复追问、让 WorkBuddy / 豆包介入的人</p>
+        <ul>
+          <li>把文件拖到「一键分析.bat」即可出报告</li>
+          <li>按关键词导出前后 5 / 10 / 50 条或当天全部</li>
+          <li>可接语音转写、向量索引、本地 7B 语义判定</li>
+          <li>附 SKILL.md，任意 AI 读它就能接力执行</li>
+        </ul>
+        <div class="foot"><a href="https://github.com/liucheshang/wechat-relationship-analyzer/tree/main/chatkit">看 chatkit 文件夹 →</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <div class="kicker">亲眼看看能产出什么</div>
+      <h2>不是「感觉」，是能核对的数字和原文</h2>
+      <p>点下面的标签，看三种最常见的实际产出。</p>
+    </div>
+    <div class="demo">
+      <div class="tabs">
+        <button class="tab active" data-t="rel">① 关系体检报告</button>
+        <button class="tab" data-t="topic">② 专题统计表（Excel）</button>
+        <button class="tab" data-t="ai">③ 交给 AI 深挖</button>
+      </div>
+
+      <div class="tabpane active" id="rel">
+        <span class="demo-note">以下为虚构演示数据，仅展示产出形态</span>
+        <div class="kpis">
+          <div class="kpi"><div class="lbl">综合健康分</div><div class="val v-green">78</div><div class="sub">五维加权，阈值公开</div></div>
+          <div class="kpi"><div class="lbl">Gottman 比率</div><div class="val v-blue">4.09</div><div class="sub">积极 : 消极互动</div></div>
+          <div class="kpi"><div class="lbl">最长断联</div><div class="val v-gold">12 天</div><div class="sub">日历热力图一眼可见</div></div>
+          <div class="kpi"><div class="lbl">冲突修复率</div><div class="val v-purple">71%</div><div class="sub">谁先低头 / 中位静默</div></div>
+        </div>
+        <div class="insight">
+          <h4>报告里的一句话判词长这样</h4>
+          <p>「12 月出现 12 天断档，是全期最长；此前 11 月冲突段中由 TA 先修复占 71%，
+            但批评频率较 10 月上升，建议优先恢复日常回应密度，而不是争论具体事件。」</p>
+          <div class="src">每个判断都挂具体数字 → 可以复核，不是笼统的"感情不好"。</div>
+        </div>
+      </div>
+
+      <div class="tabpane" id="topic">
+        <span class="demo-note">以下为虚构演示数据 · 关键词 + 上下文导出的 TSV，可直接粘贴进 Excel</span>
+        <div class="toolbar">
+          <span class="chip on">关键词：排便 / 便秘</span>
+          <span class="chip">上下文：前后 5 条</span>
+          <span class="chip">也可选 10 / 50 / 当天全部</span>
+          <button class="btn btn-primary btn-sm" onclick="copyText(tsvText)">一键复制表格</button>
+        </div>
+        <table>
+          <thead><tr><th>日期</th><th>时间</th><th>说话人</th><th>标记</th><th>内容</th></tr></thead>
+          <tbody>
+            <tr><td>2026-01-01</td><td>12:25</td><td>B</td><td>上下文</td><td class="ctx">今天中午吃的清淡</td></tr>
+            <tr><td>2026-01-01</td><td>12:30</td><td>B</td><td>命中</td><td class="hit">【排便日志】喝了两杯水，没吃辣，拉了，正常</td></tr>
+            <tr><td>2026-01-01</td><td>12:31</td><td>A</td><td>上下文</td><td class="ctx">好，坚持记下来就好</td></tr>
+            <tr><td>2026-01-02</td><td>13:20</td><td>B</td><td>命中</td><td class="hit">拉屎日志，昨天吃的清淡，今天稍微有点干</td></tr>
+            <tr><td>2026-01-05</td><td>20:15</td><td>A</td><td>上下文</td><td class="ctx">[语音·已转写] 记得多买点青菜</td></tr>
+          </tbody>
+        </table>
+        <div class="insight">
+          <h4>为什么这个特别有用</h4>
+          <p>把「排便 / 生理期 / 羽毛球 / 睡眠 / 加班」这类零散记录连同前后对话一起拉出来，
+            按日期排序粘进 Excel，就能看规律、找诱因（比如辣食、喝水、作息），不用在几万条消息里手动翻找。</p>
+        </div>
+      </div>
+
+      <div class="tabpane" id="ai">
+        <span class="demo-note">代码负责算准数字，AI 负责读数字、提假设、决定下一轮查什么</span>
+        <p style="font-size:14px;color:var(--sub);margin-bottom:12px">把下面这句发给 <b style="color:var(--text)">WorkBuddy</b>（能跑本机命令的 AI），它会自动执行全流程：</p>
+        <div class="prompt" id="p1">请先阅读 &lt;chatkit 文件夹&gt;\SKILL.md，严格按里面的命令与口径帮我操作。
+我要分析的聊天记录文件是：【把文件拖进来】
+先 doctor 自检，再跑 quick 档生成 HTML 报告，最后告诉我报告路径和关键结论。
+如果要导出专题（排便、生理期、羽毛球），按 SKILL.md 的 export 命令输出 TSV，
+上下文范围我指定为前后 5 条 / 10 条 / 50 条 / 当天全部。
+全程只在本机运行，不要上传任何聊天记录或密钥。</div>
+        <div class="toolbar"><button class="btn btn-primary btn-sm" onclick="copyId('p1')">复制 WorkBuddy 口令</button></div>
+        <p style="font-size:14px;color:var(--sub);margin:18px 0 12px">如果把报告或 TSV 发给 <b style="color:var(--text)">豆包桌面版</b>，用这句让它只读数字、不脑补：</p>
+        <div class="prompt" id="p2">这是一份本地统计生成的聊天记录分析报告（统计推断，不是心理诊断）。
+请只基于报告里出现的数字总结：
+1) 最值得注意的 3 个信号；2) 每个信号依据哪个数字；
+3) 给出本周可执行的具体沟通动作。不要脑补报告里没有的细节。</div>
+        <div class="toolbar"><button class="btn btn-ghost btn-sm" onclick="copyId('p2')">复制豆包口令</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <div class="kicker">三步就能跑起来</div>
+      <h2>以 chatkit 技能包为例</h2>
+      <p>不会命令行也能用：直接把文件拖到 <code>一键分析.bat</code> 上松开即可。想进阶就复制下面三条。</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <h4>下载并解压</h4>
+        <p>下载 chatkit 文件夹，装好 Python 3.9+（勾选 Add Python to PATH）。不需要 pip install。</p>
+        <div class="cmd"><code>python chatkit.py doctor</code><button class="btn btn-ghost btn-sm" onclick="copyText('python chatkit.py doctor')">复制</button></div>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h4>一键出报告</h4>
+        <p>把导出的聊天记录放进来，或拖到「一键分析.bat」上；浏览器会自动打开报告。</p>
+        <div class="cmd"><code>python chatkit.py run --profile quick --in 记录.json</code><button class="btn btn-ghost btn-sm" onclick="copyText('python chatkit.py run --profile quick --in 记录.json')">复制</button></div>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h4>导出专题 / 交给 AI</h4>
+        <p>按关键词连同前后上下文导出 TSV，或直接把 SKILL.md 与文件交给 AI 接力。</p>
+        <div class="cmd"><code>python chatkit.py export --q "排便" --ctx 5</code><button class="btn btn-ghost btn-sm" onclick="copyText('python chatkit.py export --q \"排便\" --ctx 5')">复制</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <div class="kicker">它和「直接问 AI」有什么不一样</div>
+      <h2>数字可复算，隐私不出去，结论可追问</h2>
+    </div>
+    <table class="cmp">
+      <thead><tr><th>对比项</th><th>自己翻聊天记录</th><th>整段贴给在线 AI</th><th>本工具 + AI</th></tr></thead>
+      <tbody>
+        <tr><td>数字准不准</td><td>靠印象，容易记错</td><td class="ctx">可能数错、编数字</td><td class="good">固定公式，可复算可审计</td></tr>
+        <tr><td>隐私</td><td>只在本地</td><td class="ctx">聊天内容上传到第三方</td><td class="good">全程本机，不联网不上传</td></tr>
+        <tr><td>几万条消息</td><td>根本翻不完</td><td class="ctx">长度受限、丢细节</td><td class="good">10 万条约 24 秒全量跑完</td></tr>
+        <tr><td>专题统计</td><td>手动一条条抄</td><td class="ctx">容易漏上下文</td><td class="good">关键词 + 前后 N 条一键导 Excel</td></tr>
+        <tr><td>语音内容</td><td>要一条条点开听</td><td class="ctx">无法直接读语音</td><td class="good">可选转写后并入同一口径</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <div class="kicker">隐私与边界</div>
+      <h2>你给的，只留在你电脑上</h2>
+    </div>
+    <div class="privacy">
+      <div class="pcard"><h4>不联网，不上传</h4><p>源码可搜，没有数据上传请求；在线版也只在你的浏览器里算，刷新即清空。</p></div>
+      <div class="pcard"><h4>只分析，不解密</h4><p>本工具只处理你自己导出的记录，不提供数据库解密或绕过客户端保护的能力。</p></div>
+      <div class="pcard"><h4>统计推断，不是诊断</h4><p>所有指标与判词都是数学统计，不是心理诊断或品格评价；请仅处理合法取得的数据。</p></div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <h2>现在就试一下</h2>
+    <p>先看虚构示例报告感受一下，再拿自己的记录跑一遍。</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="demo_report.html">看示例报告 →</a>
+      <a class="btn btn-ghost" href="analyzer.html">在线试用</a>
+      <a class="btn btn-ghost" href="https://github.com/liucheshang/wechat-relationship-analyzer/tree/main/chatkit">获取 chatkit</a>
+    </div>
+  </section>
+
+  <footer>
+    示例数据均为虚构 · 项目采用 <a href="https://github.com/liucheshang/wechat-relationship-analyzer">MIT 协议</a> 开源 ·
+    <a href="index.html">返回导航页</a>
+  </footer>
+</div>
+
+<div class="toast" id="toast">已复制</div>
+<script>
+var tsvText = [
+  '日期\t时间\t说话人\t标记\t内容',
+  '2026-01-01\t12:25\tB\t上下文\t今天中午吃的清淡',
+  '2026-01-01\t12:30\tB\t命中\t【排便日志】喝了两杯水，没吃辣，拉了，正常',
+  '2026-01-01\t12:31\tA\t上下文\t好，坚持记下来就好',
+  '2026-01-02\t13:20\tB\t命中\t拉屎日志，昨天吃的清淡，今天稍微有点干',
+  '2026-01-05\t20:15\tA\t上下文\t[语音·已转写] 记得多买点青菜'
+].join('\n');
+function toast(msg){
+  var t=document.getElementById('toast'); t.textContent=msg||'已复制'; t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},1600);
+}
+function copyText(s){
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(s).then(function(){toast('已复制到剪贴板');}); }
+  else { var ta=document.createElement('textarea'); ta.value=s; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('已复制到剪贴板'); }
+}
+function copyId(id){ copyText(document.getElementById(id).textContent); }
+var tabs=document.querySelectorAll('.tab');
+tabs.forEach(function(b){
+  b.onclick=function(){
+    tabs.forEach(function(x){x.classList.remove('active');});
+    document.querySelectorAll('.tabpane').forEach(function(p){p.classList.remove('active');});
+    b.classList.add('active');
+    document.getElementById(b.getAttribute('data-t')).classList.add('active');
+  };
+});
+</script>
+</body>
+</html>
